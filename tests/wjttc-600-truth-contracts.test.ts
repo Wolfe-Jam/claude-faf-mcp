@@ -371,24 +371,30 @@ describe('#33 — the exports are faf-cli\'s renders', () => {
       stack: { backend: 'Express', frontend: 'slotignored', package_manager: 'slotignored', runtime: 'Node.js' },
       human_context: { who: 'devs', where: 'npm', how: 'npm test' },
     });
-    const dir = dirWith(faf, { 'package.json': JSON.stringify({ name: 'render-me', scripts: { test: 'bun test' } }) });
+    const repo = { 'package.json': JSON.stringify({ name: 'render-me', scripts: { test: 'bun test' } }) };
+    const dir = dirWith(faf, repo);
     const r = await call('faf_sync', { path: dir, all: true });
     expect(r.isError).toBeFalsy();
-    const { renderAgentsMd, renderCursorrules, renderGeminiMd, renderCopilotInstructions, enrichFromRepo, readFaf } = await fafCli;
-    const data = readFaf(path.join(dir, 'project.faf'));
-    const inside = (p: string, start = '<!-- faf:start -->', end = '<!-- faf:end -->'): string => {
-      const t = read(path.join(dir, p));
-      return t.slice(t.indexOf(start) + start.length, t.indexOf(end)).trim();
-    };
-    expect(inside('AGENTS.md')).toBe(renderAgentsMd(enrichFromRepo(dir, data)).trim());
-    expect(inside('.cursorrules', '# faf:start', '# faf:end')).toBe(renderCursorrules(data).trim());
-    expect(inside('GEMINI.md')).toBe(renderGeminiMd(enrichFromRepo(dir, data)).trim());
-    expect(inside('.github/copilot-instructions.md')).toBe(renderCopilotInstructions(data).trim());
+    // faf-cli's own writers on a twin of the repo: the bytes `faf export --all`
+    // writes. The writers, not the bare renders: since 8.13.0 writeAgentsMd also
+    // reads the repo (Before a release, CI), so a render alone is not the file.
+    const { writeAgentsMd, writeCursorrules, writeGeminiMd, writeCopilotInstructions, enrichFromRepo, readFaf } = await fafCli;
+    const twin = dirWith(faf, repo);
+    const data = readFaf(path.join(twin, 'project.faf'));
+    writeAgentsMd(twin, enrichFromRepo(twin, data));
+    writeCursorrules(twin, data);
+    writeGeminiMd(twin, enrichFromRepo(twin, data));
+    writeCopilotInstructions(twin, data);
+    for (const f of ['AGENTS.md', '.cursorrules', 'GEMINI.md', '.github/copilot-instructions.md']) {
+      expect(read(path.join(dir, f))).toBe(read(path.join(twin, f)));
+    }
     for (const f of ['AGENTS.md', '.cursorrules', 'GEMINI.md', '.github/copilot-instructions.md']) {
       expect(read(path.join(dir, f))).not.toContain('slotignored');
     }
     expect(read(path.join(dir, 'AGENTS.md'))).not.toContain('Deployed:');
-    expect(inside('GEMINI.md').split('\n').length).toBeGreaterThan(3);
+    const gemini = read(path.join(dir, 'GEMINI.md'));
+    const block = gemini.slice(gemini.indexOf('<!-- faf:start -->') + '<!-- faf:start -->'.length, gemini.indexOf('<!-- faf:end -->')).trim();
+    expect(block.split('\n').length).toBeGreaterThan(3);
   });
 });
 
