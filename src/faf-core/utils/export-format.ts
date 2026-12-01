@@ -20,7 +20,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { exportSource } from './export-source.js';
-import { readFafMapping } from '../fix-once/yaml.js';
+import { readFafData } from '../../utils/faf-read.js';
 import { fafCli } from '../../utils/faf-cli-bridge.js';
 import { notWritten } from '../../utils/write-outcome.js';
 
@@ -66,7 +66,10 @@ export async function exportFormat(projectPath: string, file: FormatFile): Promi
   const format: { write: Writer; markers?: [string, string] } = FORMATS[file];
   let existed = false;
   try {
-    const data = (await readFafMapping(fafPath)) as FafData;
+    // faf-cli's own reader: it records the file's text, so a number renders as
+    // written (`2026.10`, not `2026.1`), as in `faf export`. Plus the scalar
+    // `project: <name>` lift, which faf-cli does not read as a name.
+    const data = (await readFafData(fafPath)).data as FafData;
     const cli = await fafCli;
     existed = fs.existsSync(outputPath);
     const note = cli.legacyStampNoteAt(outputPath, file, format.markers?.[0], format.markers?.[1], { root: dir });

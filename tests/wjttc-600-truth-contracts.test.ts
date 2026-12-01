@@ -396,6 +396,32 @@ describe('#33 — the exports are faf-cli\'s renders', () => {
     const block = gemini.slice(gemini.indexOf('<!-- faf:start -->') + '<!-- faf:start -->'.length, gemini.indexOf('<!-- faf:end -->')).trim();
     expect(block.split('\n').length).toBeGreaterThan(3);
   });
+
+  test('a number renders as written (`2026.10`, not `2026.1`), the bytes faf-cli\'s writers write', async () => {
+    const faf = 'faf_version: "3.0"\nproject:\n  name: numbers\n  main_language: TypeScript\nhuman_context:\n  who: devs\n  when: 2026.10\n';
+    const dir = dirWith(faf);
+    const r = await call('faf_sync', { path: dir, all: true });
+    expect(r.isError).toBeFalsy();
+    const { writeCursorrules, writeGeminiMd, writeCopilotInstructions, enrichFromRepo, readFaf } = await fafCli;
+    const twin = dirWith(faf);
+    const data = readFaf(path.join(twin, 'project.faf'));
+    writeCursorrules(twin, data);
+    writeGeminiMd(twin, enrichFromRepo(twin, data));
+    writeCopilotInstructions(twin, data);
+    for (const f of ['.cursorrules', 'GEMINI.md', '.github/copilot-instructions.md']) {
+      expect(read(path.join(dir, f))).toContain('2026.10');
+      expect(read(path.join(dir, f))).toBe(read(path.join(twin, f)));
+    }
+  });
+
+  test('the one stated exception: the older `project: <name>` shape is lifted, so the name is kept', async () => {
+    // faf-cli reads a scalar `project:` as no name ("AGENTS.md — Project");
+    // the MCP lifts it to project.name first, so the heading keeps the name.
+    const dir = dirWith('faf_version: "3.0"\nproject: lifted-name\n');
+    const r = await call('faf_sync', { path: dir, all: true });
+    expect(r.isError).toBeFalsy();
+    expect(read(path.join(dir, 'AGENTS.md'))).toContain('# AGENTS.md — lifted-name');
+  });
 });
 
 // ─────────────────────────────────────────────────────────────── #34
