@@ -174,6 +174,11 @@ export async function writeClaudeFromFaf(
  * Write CLAUDE.md (and any requested AI formats) from the .faf in
  * `projectPath` (or the folder above it).
  */
+/** A written file as the reply names it: relative to the project, with `/` on every OS. */
+function shown(dir: string, file: string): string {
+  return path.relative(dir, file).split(path.sep).join('/');
+}
+
 export async function claudeExportCommand(projectPath: string, options: ClaudeExportOptions = {}): Promise<ClaudeExportResult> {
   const startTime = Date.now();
   const result: ClaudeExportResult = {
@@ -247,7 +252,7 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
       result.filesFailed.push({ file: claudePath, reason: error instanceof Error ? error.message : String(error) });
       // The tool reply leads with "Not written:"; this names the file and why.
       result.message = `CLAUDE.md — ${error instanceof Error ? error.message : String(error)}`;
-      if (also.length) {result.message += `\nWritten before it: ${also.map((f) => path.relative(projectDir, f)).join(', ')}`;}
+      if (also.length) {result.message += `\nWritten before it: ${also.map((f) => shown(projectDir, f)).join(', ')}`;}
       result.duration = Date.now() - startTime;
       return result;
     }
@@ -264,10 +269,10 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
     result.filesChanged.push(...also);
 
     if (result.filesChanged.length > 1) {
-      result.message += ` | Also synced: ${result.filesChanged.slice(1).map((f) => path.relative(projectDir, f)).join(', ')}`;
+      result.message += ` | Also synced: ${result.filesChanged.slice(1).map((f) => shown(projectDir, f)).join(', ')}`;
     }
     for (const failed of result.filesFailed) {
-      result.message += `\nNot written: ${path.relative(projectDir, failed.file)} — ${failed.reason}`;
+      result.message += `\nNot written: ${shown(projectDir, failed.file)} — ${failed.reason}`;
     }
 
     result.duration = Date.now() - startTime;
