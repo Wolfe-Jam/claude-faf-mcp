@@ -27,7 +27,11 @@ Persistent project context for Claude — define once, never re-explain
 - **When:** Production since September 2025; built on faf-cli since May 2026
 - **How:** Composes faf-cli: detection, scoring and writes come from faf-cli, served as MCP tools over stdio
 
+## Build, test and repo rules
+
+@AGENTS.md
+
 ---
 
-*STATUS: SYNC ACTIVE — 2026-11-13T17:01:27.145Z*
+*STATUS: SYNC ACTIVE — 2026-12-02T21:32:37.593Z*
 <!-- faf:end -->
