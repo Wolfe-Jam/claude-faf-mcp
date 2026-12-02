@@ -1,5 +1,5 @@
 <!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude Desktop — persistent project context, Core tools composed from faf-cli -->
-<!-- faf: doc=changelog | latest=v7.2.2 | canonical=project.faf | family=FAF -->
+<!-- faf: doc=changelog | latest=v7.3.0 | canonical=project.faf | family=FAF -->
 
 # Changelog
 
@@ -8,6 +8,34 @@ All notable changes to claude-faf-mcp will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [7.3.0] - 2026-12-02 — The Same Bytes Edition
+
+**claude-faf-mcp as faf-cli's twin: same finder, reader, names and writers.**
+
+claude-faf-mcp writes what faf export and faf sync write, in the folder they write it.
+AGENTS.md carries the release gate and CI, CLAUDE.md imports AGENTS.md, and every file names the facts file as found.
+
+### Changed
+
+- **faf-cli `^8.13.2` inside.** AGENTS.md, GEMINI.md, .cursorrules, copilot-instructions and CLAUDE.md go through faf-cli's own writers, as `faf export` and `faf sync` do. A test runs the bundled CLI's own `faf export` and `faf sync` in a twin repo and compares the bytes: `tests/wjttc-faf-export-parity.test.ts` ([#190](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/190), [#191](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/191)).
+- **Files land in the folder asked for**, as `faf export` and `faf sync` run there put them. From a folder below the project they name `../project.faf`; they used to be written beside the `.faf`. `faf_doctor` and `faf_tri_sync`'s MEMORY.md use that folder too. `faf_conductor` still writes `conductor/` beside the `.faf`.
+- **CLAUDE.md imports AGENTS.md.** `faf_sync`, `faf_auto` and the session refresh write CLAUDE.md with `faf sync`'s own call; `faf_sync { all }` writes AGENTS.md first, so a fresh repo's CLAUDE.md imports it on the first run. The session refresh keeps the import in step with AGENTS.md both ways. The AGENTS.md export says "Run faf_sync so CLAUDE.md imports AGENTS.md" when it doesn't yet. The session refresh (the SessionStart hook) reads `./project.faf` only, by design: it stays fast and never searches.
+- **The facts file is named as found** in every file: a legacy `.faf` is `.faf`, one folder up is `../project.faf`, a linked project.faf is `project.faf`. Numbers render as written (`2026.10`, not `2026.1`).
+
+### Fixed
+
+- **AGENTS.md ships in the package**, so the `@AGENTS.md` import in the shipped CLAUDE.md resolves.
+- **A refused CLAUDE.md** (a link out of the folder, not UTF-8, changed on disk) is reported with the files written before it.
+
+### Upgrade note
+
+If you synced from a folder below the project before 7.3.0, CLAUDE.md, AGENTS.md and the other files sit beside the `.faf`. The next `faf_sync` writes them in the folder you ask for; the older copies are left as they are.
+
+### CI
+
+- **npm publishes through OIDC Trusted Publishing** on a GitHub release, with provenance ([#180](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/180)); it publishes only a tag equal to package.json (a manual retry too), and never a prerelease or a pre-release version (`-beta`, `-rc`). The confirm step waits 10 minutes ([#181](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/181)).
+- TAF receipts from taf-git v3.0.2, the two-job setup, with the test output written outside the checkout ([#178](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/178), [#182](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/182), [#186](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/186)); #82 closes the dev server's stdin, Linux hang limit 120 s ([#184](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/184)); trufflehog 3.100.1 ([#187](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/187)); three dev-dependency updates ([#189](https://github.com/Wolfe-Jam/claude-faf-mcp/pull/189)); the Homebrew tap update starts with a GitHub App token, not a PAT.
 
 ## [7.2.2] - 2026-11-22
 

@@ -532,6 +532,12 @@ describe('#54 #72 #73 #75 #77 #89 — the gates can fail, and CI runs what ships
     const node = job.steps.find((s: any) => String(s.uses ?? '').startsWith('actions/setup-node'));
     expect(node.with['node-version']).toBe('24.x'); // npm 11.5.1+ for Trusted Publishing
     expect(JSON.stringify(job.steps)).toContain('already on npm');
+    // Every run publishes a tag equal to package.json (a manual retry too), never a prerelease.
+    const tagStep = job.steps.find((s: any) => s.name === 'package.json version == release tag');
+    expect(tagStep.if).toBeUndefined();
+    expect(tagStep.run).toContain('GITHUB_REF_TYPE" = "tag"');
+    expect(job.if).toContain('prerelease');
+    expect(tagStep.run).toContain('*-*)'); // a pre-release version is refused on any run
   });
 
   test('registry-login signs with the key from the environment only; a bad key is refused; the key is never printed', () => {

@@ -283,7 +283,7 @@ describe('#79 — only live runtime dependencies', () => {
 describe('#80 — the npm package holds what it should', () => {
   const FILES = [
     'dist/**', '!dist/**/*.map', 'assets/icons/**', 'scripts/postinstall.js', 'project.faf',
-    'README.md', 'CLAUDE.md', 'PRIVACY.md', 'manifest.json', 'LICENSE', 'CHANGELOG.md',
+    'README.md', 'CLAUDE.md', 'AGENTS.md', 'PRIVACY.md', 'manifest.json', 'LICENSE', 'CHANGELOG.md',
   ];
 
   test('files is the audit list; .npmignore and .mcpbignore are gone', () => {
@@ -312,7 +312,7 @@ describe('#80 — the npm package holds what it should', () => {
     const packed = JSON.parse(r.stdout);
     const entry = Array.isArray(packed) ? packed[0] : Object.values(packed)[0];
     const files: string[] = (entry as { files: { path: string }[] }).files.map((f) => f.path);
-    const allowed = new Set(['package.json', 'project.faf', 'scripts/postinstall.js', 'README.md', 'CLAUDE.md',
+    const allowed = new Set(['package.json', 'project.faf', 'scripts/postinstall.js', 'README.md', 'CLAUDE.md', 'AGENTS.md',
       'PRIVACY.md', 'manifest.json', 'LICENSE', 'CHANGELOG.md']);
     const stray = files.filter((f) => !allowed.has(f) && !f.startsWith('assets/icons/') &&
       !(f.startsWith('dist/') && !f.endsWith('.map')));
