@@ -11,11 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [7.3.1] - 2026-12-02 — The Same Bytes Edition
 
+**claude-faf-mcp as faf-cli's twin: same finder, reader, names and writers.**
+
 AGENTS.md is in the repo and the package; 7.3.0 was tagged but never published.
 
 ### Fixed
 
-- **AGENTS.md ships.** `.gitignore`'s `*.md` rule kept AGENTS.md out of the repo, so the v7.3.0 checkout had no AGENTS.md and the shipped CLAUDE.md would have imported a missing file. It is tracked now, and a test checks that every file named in `files` is in git. 7.3.0 was not published to npm; this is that release, complete.
+- **AGENTS.md ships.** `.gitignore`'s `*.md` rule kept AGENTS.md out of the repo, so the v7.3.0 checkout had no AGENTS.md and the shipped CLAUDE.md would have imported a missing file. It is tracked now, a test checks that every file named in `files` is in git, and `npm version` stamps its version. 7.3.0 was not published to npm; this is that release, complete.
 
 ## [7.3.0] - 2026-12-02 — The Same Bytes Edition
 

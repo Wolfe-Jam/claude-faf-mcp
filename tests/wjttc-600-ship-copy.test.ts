@@ -196,6 +196,7 @@ describe('#55 #83 — every surface agrees with tools/list and package.json', ()
     expect(s.version).toBe(VERSION);
     for (const p of s.packages) {expect(p.version).toBe(VERSION);}
     expect(lists.serverInfo.version).toBe(VERSION);
+    expect(read('AGENTS.md')).toMatch(new RegExp(`· v${VERSION.replace(/\./g, '\\.')}\\s*$`, 'm'));
     // The README's download link names a release that exists for this version.
     const links = [...read('README.md').matchAll(/releases\/(latest\/)?download\/(v[^/]+)\/(claude-faf-mcp-[^)\s`]+\.mcpb)/g)];
     expect(links.length).toBeGreaterThan(0);
@@ -256,7 +257,7 @@ describe('#55 #83 — every surface agrees with tools/list and package.json', ()
 
   test('sync-version writes every stamp for a new version (a copy of the files, version 9.9.9) and a second run changes nothing', async () => {
     const dir = tmp('cfm-sync-');
-    for (const f of ['project.faf', 'manifest.json', 'agent.fafa', 'server.json', 'README.md', 'glama.json', 'smithery.yaml', 'CONTRIBUTING.md', '.well-known/mcp/server-card.json', 'scripts/postinstall.js']) {
+    for (const f of ['project.faf', 'manifest.json', 'agent.fafa', 'server.json', 'README.md', 'glama.json', 'smithery.yaml', 'CONTRIBUTING.md', '.well-known/mcp/server-card.json', 'scripts/postinstall.js', 'AGENTS.md']) {
       fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
       fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
     }
@@ -274,6 +275,7 @@ describe('#55 #83 — every surface agrees with tools/list and package.json', ()
     expect(JSON.parse(rd('.well-known/mcp/server-card.json')).serverInfo.version).toBe('9.9.9');
     expect(rd('README.md')).toContain('releases/download/v9.9.9/claude-faf-mcp-9.9.9.mcpb');
     expect(rd('public/index.html')).toContain('v9.9.9');
+    expect(rd('AGENTS.md')).toMatch(/· v9\.9\.9\s*$/m);
     expect(first.stdout).toContain('npm run verify:mcpb -- --record'); // server.json waits for the new bundle's sha
     const snapshot = ['project.faf', 'manifest.json', 'agent.fafa', 'README.md', 'public/index.html'].map(rd);
     expect(run().stdout).toContain('every stamp already current');

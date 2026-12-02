@@ -41,7 +41,7 @@ Core 14 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`applicati
 
 ---
 
-## What's New in v7.3.0 — The Same Bytes Edition
+## What's New in v7.3 — The Same Bytes Edition
 
 **claude-faf-mcp as faf-cli's twin: same finder, reader, names and writers.**
 

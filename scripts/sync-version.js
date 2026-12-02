@@ -12,7 +12,7 @@
  *                                     (the Core, in order), the count in the description
  *   agent.fafa                        agent.version, capabilities (every tool), tool_tiers
  *   .well-known/mcp/server-card.json  serverInfo, tools, resources, prompts
- *   README.md, package.json, glama.json, smithery.yaml, scripts/postinstall.js,
+ *   README.md, AGENTS.md, package.json, glama.json, smithery.yaml, scripts/postinstall.js,
  *   CONTRIBUTING.md                   "Core N" / "M with FAF_TOOLS=all"; the README's
  *                                     .mcpb download link (a versioned release URL)
  *   public/index.html                 scripts/build-landing.mjs
@@ -157,6 +157,10 @@ async function main() {
         .replace(/`claude-faf-mcp-\d+\.\d+\.\d+[^`]*\.mcpb`/g, `\`claude-faf-mcp-${version}.mcpb\``);
     }
     write(p, text);
+  }
+  // AGENTS.md (it ships in the package): the "· vX.Y.Z" stamp on its facts line.
+  if (fs.existsSync(file('AGENTS.md'))) {
+    write('AGENTS.md', read('AGENTS.md').replace(/(·\s*v)\d+\.\d+\.\d+(?=\s*$)/m, `$1${version}`));
   }
   const pkgNext = { ...pkg, description: stampCounts(pkg.description, N, M) };
   write('package.json', `${JSON.stringify(pkgNext, null, 2)}\n`);
