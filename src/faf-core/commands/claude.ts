@@ -1,9 +1,9 @@
 /**
  * Claude command — writes CLAUDE.md from project.faf, one direction.
  *
- * CLAUDE.md is faf-cli's render of project.faf (renderClaudeMd — the same
- * bytes `faf sync` pushes), written through faf-cli's injector (writeClaudeMd),
- * so content outside the faf-managed block survives. With agents / cursor /
+ * CLAUDE.md is what `faf sync` writes (faf-cli's syncClaudeMd: the facts file
+ * named as found, the @AGENTS.md import when an AGENTS.md sits beside it),
+ * through faf-cli's injector, so content outside the faf-managed block survives. With agents / cursor /
  * gemini / copilot / all it also writes AGENTS.md, .cursorrules, GEMINI.md and
  * .github/copilot-instructions.md with faf-cli's writers (utils/export-format.ts);
  * a requested file that is not written is named in the result with its reason
@@ -12,7 +12,8 @@
  * this code never did.
  *
  * The .faf is found with faf-cli's finder (the folder, then one level up —
- * project.faf, else .faf) and CLAUDE.md is written next to it. The older
+ * project.faf, else .faf) and CLAUDE.md is written in the folder asked for,
+ * as `faf sync` there writes it. The older
  * `project: <name>` shape is lifted at the read boundary, so the title keeps
  * the project's name.
  */
@@ -137,15 +138,18 @@ export async function writeClaudeFromFaf(
   dir: string,
   data: Record<string, unknown>,
   legacyProject: string | null,
+  fafPath: string,
 ): Promise<ClaudeWrite> {
-  const { readClaudeMd, renderClaudeMd, writeClaudeMd, legacyStampNoteAt, findFafBlock, safeWriteFile } = await fafCli;
+  const { readClaudeMd, syncClaudeMd, factsRefFor, legacyStampNoteAt, findFafBlock, safeWriteFile } = await fafCli;
   const claudePath = path.join(dir, 'CLAUDE.md');
   const before = readClaudeMd(dir);
   const notes: string[] = [];
   const stamp = legacyStampNoteAt(claudePath, 'CLAUDE.md');
   if (stamp) {notes.push(stamp);}
 
-  writeClaudeMd(dir, renderClaudeMd(data));
+  // `faf sync`'s own call (faf-cli 8.13.0+): the facts file named as found
+  // (factsRefFor), and the @AGENTS.md import when an AGENTS.md sits beside.
+  syncClaudeMd(dir, data, factsRefFor(dir, fafPath));
   let after = readClaudeMd(dir);
 
   if (after !== null && looksOld(after)) {
@@ -170,6 +174,11 @@ export async function writeClaudeFromFaf(
  * Write CLAUDE.md (and any requested AI formats) from the .faf in
  * `projectPath` (or the folder above it).
  */
+/** A written file as the reply names it: relative to the project, with `/` on every OS. */
+function shown(dir: string, file: string): string {
+  return path.relative(dir, file).split(path.sep).join('/');
+}
+
 export async function claudeExportCommand(projectPath: string, options: ClaudeExportOptions = {}): Promise<ClaudeExportResult> {
   const startTime = Date.now();
   const result: ClaudeExportResult = {
@@ -185,7 +194,7 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
 
   try {
     // faf-cli's finder: the .faf readers accept (project.faf, else .faf; the
-    // folder, then one level up). CLAUDE.md goes next to it.
+    // folder, then one level up). CLAUDE.md goes in the folder asked for.
     const source = await exportSource(projectPath, 'CLAUDE.md');
     if (!source.ok) {
       result.message = source.message;
@@ -209,20 +218,10 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
       /* the kernel could not read it: the score stays unknown */
     }
 
-    // CLAUDE.md is faf-cli's render of project.faf, injected with faf-cli's
-    // injector: only the faf-managed block changes, the rest of the file is kept.
-    const claudePath = path.join(projectDir, 'CLAUDE.md');
-    const written = await writeClaudeFromFaf(projectDir, data, legacyProject);
-
-    result.success = true;
-    result.direction = 'faf-to-claude';
-    result.filesChanged.push(claudePath);
-    result.message = written.before !== null
-      ? `CLAUDE.md refreshed from ${fafPath}. FAF Score: ${result.score}`
-      : `CLAUDE.md written from ${fafPath}. FAF Score: ${result.score}`;
-    for (const note of written.notes) {result.message += `\n${note}`;}
-    if (legacyProject !== null) {result.message += `\n${legacyProjectHint(path.basename(fafPath), legacyProject)}`;}
-
+    // The requested formats first: CLAUDE.md imports AGENTS.md only when an
+    // AGENTS.md sits beside it, so AGENTS.md is written before CLAUDE.md
+    // (`faf export` then `faf sync`).
+    const also: string[] = [];
     // Each requested format is faf-cli's writer. A format that is not written
     // is reported with its reason — never dropped from the reply.
     const requested: FormatFile[] = [
@@ -234,17 +233,46 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
     for (const file of requested) {
       const r = await exportFormat(projectDir, file);
       if (r.success) {
-        result.filesChanged.push(path.join(projectDir, file));
+        also.push(path.join(projectDir, file));
       } else {
         result.filesFailed.push({ file: path.join(projectDir, file), reason: r.message });
       }
     }
 
+    // CLAUDE.md last: `faf sync`'s own call, through faf-cli's injector (only
+    // the faf-managed block changes). A refused CLAUDE.md (a link out of the
+    // folder, not UTF-8, changed on disk) is reported with the files written
+    // above it, never instead of them.
+    const claudePath = path.join(projectDir, 'CLAUDE.md');
+    let written: Awaited<ReturnType<typeof writeClaudeFromFaf>>;
+    try {
+      written = await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
+    } catch (error) {
+      result.filesChanged.push(...also);
+      result.filesFailed.push({ file: claudePath, reason: error instanceof Error ? error.message : String(error) });
+      // The tool reply leads with "Not written:"; this names the file and why.
+      result.message = `CLAUDE.md — ${error instanceof Error ? error.message : String(error)}`;
+      if (also.length) {result.message += `\nWritten before it: ${also.map((f) => shown(projectDir, f)).join(', ')}`;}
+      result.duration = Date.now() - startTime;
+      return result;
+    }
+
+    result.success = true;
+    result.direction = 'faf-to-claude';
+    result.filesChanged.push(claudePath);
+    result.message = written.before !== null
+      ? `CLAUDE.md refreshed from ${fafPath}. FAF Score: ${result.score}`
+      : `CLAUDE.md written from ${fafPath}. FAF Score: ${result.score}`;
+    for (const note of written.notes) {result.message += `\n${note}`;}
+    if (legacyProject !== null) {result.message += `\n${legacyProjectHint(path.basename(fafPath), legacyProject)}`;}
+
+    result.filesChanged.push(...also);
+
     if (result.filesChanged.length > 1) {
-      result.message += ` | Also synced: ${result.filesChanged.slice(1).map((f) => path.relative(projectDir, f)).join(', ')}`;
+      result.message += ` | Also synced: ${result.filesChanged.slice(1).map((f) => shown(projectDir, f)).join(', ')}`;
     }
     for (const failed of result.filesFailed) {
-      result.message += `\nNot written: ${path.relative(projectDir, failed.file)} — ${failed.reason}`;
+      result.message += `\nNot written: ${shown(projectDir, failed.file)} — ${failed.reason}`;
     }
 
     result.duration = Date.now() - startTime;

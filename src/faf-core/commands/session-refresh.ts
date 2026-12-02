@@ -3,7 +3,7 @@
  *
  * What the Claude Code SessionStart hook runs: ONE cheap, deterministic action —
  * refresh CLAUDE.md's faf-managed block from project.faf, non-destructively
- * (faf-cli's renderClaudeMd, written through faf-cli's writeClaudeMd) —
+ * (faf-cli's syncClaudeMd, the same call `faf sync` makes) —
  * then hand over the baton: a ONE-LINE heartbeat carrying the ✪-ladder seal and
  * score. The line is a relay — it proves the native integration is alive (a
  * silent hook is indistinguishable from a broken one) and it grounds the model
@@ -89,7 +89,7 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     }
 
     // faf-cli's readers, block finder, guard and injector.
-    const { findFafBlock, readFafRaw, readClaudeMd, resolveInside, isNonProjectRoot } = await fafCli;
+    const { findFafBlock, readFafRaw, readClaudeMd, resolveInside, isNonProjectRoot, claudeMdImportsAgents, agentsMdBeside } = await fafCli;
 
     // Home or the filesystem root is no project: the CLAUDE.md there is global.
     if (isNonProjectRoot(projectDir)) {
@@ -112,8 +112,13 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     // as new as project.faf → no WRITE (no mtime churn), but the heartbeat still
     // hands over the baton. An older writer's block is stale: rewritten once.
     const found = claudeContent !== null ? findFafBlock(claudeContent) : null;
+    // The @AGENTS.md import must match what `faf sync` would write: present
+    // exactly when an AGENTS.md sits beside CLAUDE.md. Either way round, a
+    // block that disagrees is not current.
+    const imports = claudeMdImportsAgents(projectDir);
     const current = found !== null && claudeContent !== null &&
-      claudeContent.slice(found.start, found.end).includes(CURRENT_FOOTER);
+      claudeContent.slice(found.start, found.end).includes(CURRENT_FOOTER) &&
+      (imports === null || imports === agentsMdBeside(projectDir));
     if (claudeStat && current && claudeStat.mtimeMs >= fafStat.mtimeMs) {
       return { action: 'fresh', message: `faf: context ${seal ? `${seal} — ` : ''}fresh${intentSuffix}`.replace('  ', ' ') };
     }
@@ -123,7 +128,7 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     parseFafYaml(fafContent, { filepath: fafPath });
 
     const { data, legacyProject } = await readFafData(fafPath);
-    await writeClaudeFromFaf(projectDir, data, legacyProject);
+    await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
 
     return claudeStat === null
       ? { action: 'created', message: `faf: CLAUDE.md created${seal ? ` — ${seal}` : ''}${intentSuffix}` }

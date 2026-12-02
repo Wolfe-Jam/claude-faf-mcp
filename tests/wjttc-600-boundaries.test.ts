@@ -445,16 +445,17 @@ describe('#13 / #26 — one .faf finder (faf-cli\'s); writers target <folder>/pr
     expect((ctx.structuredContent as any).path).toBe(want);
   });
 
-  test('an export from <P>/src writes <P>/AGENTS.md (next to the .faf), never <P>/src/AGENTS.md; two levels up is not found', async () => {
+  test('an export from <P>/src writes <P>/src/AGENTS.md naming ../project.faf, as faf export there does; two levels up is not found', async () => {
     const p = sandbox('export-next');
     fs.writeFileSync(path.join(p, 'project.faf'), HAND_FAF);
     const src = path.join(p, 'src');
     fs.mkdirSync(src);
     const r = await handler().callTool('faf_agents', { path: src, action: 'export' });
     expect(r.isError).toBeFalsy();
-    expect(fs.existsSync(path.join(p, 'AGENTS.md'))).toBe(true);
-    expect(fs.existsSync(path.join(src, 'AGENTS.md'))).toBe(false);
-    expect(text(r)).toContain(path.join(real(p), 'AGENTS.md'));
+    expect(fs.existsSync(path.join(src, 'AGENTS.md'))).toBe(true);
+    expect(fs.existsSync(path.join(p, 'AGENTS.md'))).toBe(false);
+    expect(fs.readFileSync(path.join(src, 'AGENTS.md'), 'utf-8')).toContain('claim=../project.faf');
+    expect(text(r)).toContain(path.join(path.resolve(src), 'AGENTS.md'));
 
     const deep = path.join(src, 'deep');
     fs.mkdirSync(deep);

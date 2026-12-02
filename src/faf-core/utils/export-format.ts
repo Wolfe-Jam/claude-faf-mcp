@@ -13,8 +13,9 @@
  * `where` as "Deployed:" and wrote a one-line GEMINI.md.
  *
  * The .faf is the one faf-cli's finder picks (the folder, then one level up)
- * and the file goes next to it, never in the home folder or the filesystem
- * root. A write that fails or is refused leaves the file as it was, and the
+ * and the file goes in the folder asked for, as `faf export` there writes it
+ * (naming `../project.faf` for one a folder up), never in the home folder or
+ * the filesystem root. A write that fails or is refused leaves the file as it was, and the
  * result says so.
  */
 import * as fs from 'fs';
@@ -27,7 +28,8 @@ import { notWritten } from '../../utils/write-outcome.js';
 type FafCli = Awaited<typeof fafCli>;
 /** faf-cli's FafData, as its writers take it. */
 type FafData = Parameters<FafCli['writeAgentsMd']>[1];
-type Writer = (cli: FafCli, dir: string, data: FafData) => void;
+/** factsRef: how the file names the facts file (factsRefFor), as `faf export` passes it. */
+type Writer = (cli: FafCli, dir: string, data: FafData, factsRef: string) => void;
 
 export interface ExportFormatResult {
   success: boolean;
@@ -39,17 +41,17 @@ export interface ExportFormatResult {
 /** The four formats faf-cli writes, by the file each one writes. */
 export const FORMATS = {
   'AGENTS.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeAgentsMd(dir, cli.enrichFromRepo(dir, data)),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeAgentsMd(dir, cli.enrichFromRepo(dir, data), factsRef),
   },
   '.cursorrules': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeCursorrules(dir, data),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeCursorrules(dir, data, factsRef),
     markers: ['# faf:start', '# faf:end'] as [string, string],
   },
   'GEMINI.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeGeminiMd(dir, cli.enrichFromRepo(dir, data)),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeGeminiMd(dir, cli.enrichFromRepo(dir, data), factsRef),
   },
   '.github/copilot-instructions.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeCopilotInstructions(dir, data),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeCopilotInstructions(dir, data, factsRef),
   },
 } as const;
 
@@ -73,14 +75,19 @@ export async function exportFormat(projectPath: string, file: FormatFile): Promi
     const cli = await fafCli;
     existed = fs.existsSync(outputPath);
     const note = cli.legacyStampNoteAt(outputPath, file, format.markers?.[0], format.markers?.[1], { root: dir });
-    format.write(cli, dir, data);
+    format.write(cli, dir, data, cli.factsRefFor(dir, fafPath));
+    // `faf export --agents`'s hint: CLAUDE.md beside it doesn't import AGENTS.md yet.
+    const hint = file === 'AGENTS.md' && cli.agentsMdBeside(dir) && cli.claudeMdImportsAgents(dir) === false
+      ? 'Run faf_sync so CLAUDE.md imports AGENTS.md.'
+      : null;
+    const warnings = [note, hint].filter((w): w is string => w !== null);
     return {
       success: true,
       message: (existed
         ? `Wrote faf's block into ${outputPath} from ${fafPath}; every line outside the block is kept`
-        : `Wrote ${outputPath} from ${fafPath}`) + (note ? `\n${note}` : ''),
+        : `Wrote ${outputPath} from ${fafPath}`) + warnings.map((w) => `\n${w}`).join(''),
       data: { filePath: outputPath },
-      ...(note ? { warnings: [note] } : {}),
+      ...(warnings.length ? { warnings } : {}),
     };
   } catch (error) {
     return { success: false, message: notWritten(outputPath, error, existed) };
