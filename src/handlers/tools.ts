@@ -2114,7 +2114,7 @@ export class FafToolHandler {
     // resolved directory is handed to the engine, so a path that does not exist
     // can never fall back to the previous project's CLAUDE.md. The .faf is the
     // one readers find (the folder, then one level up), and CLAUDE.md is
-    // written next to it.
+    // written in that folder, as `faf sync` there writes it.
     const r = await this.resolveDir('faf_sync', args.path, { write: true });
     if (!r.ok) {return this.refused(r);}
     const dir = r.dir;
@@ -3869,7 +3869,7 @@ faf_quick only creates a new file, so it wrote nothing. faf_auto writes each fac
 
       // Check 7: what faf-cli's Turbo-Cat finds in the folder (faf_auto's source).
       try {
-        const scan = await composedTurboCat(fafResult ? fafResult.dir : cwd);
+        const scan = await composedTurboCat(cwd);
         const names = scan ? scan.discoveredFormats.map((f) => f.fileName) : [];
         results.push(names.length
           ? { status: 'ok', message: `faf-cli finds ${names.length} format(s) in the folder: ${names.slice(0, 8).join(', ')}${names.length > 8 ? ', …' : ''}` }
@@ -4057,7 +4057,9 @@ faf_quick only creates a new file, so it wrote nothing. faf_auto writes each fac
         isError: true
       };
     }
-    const projectDir = fafResult.dir;
+    // MEMORY.md belongs to the folder asked for (Claude Code's project), as
+    // `faf sync`'s tri-sync keys it, not to the folder the .faf was found in.
+    const projectDir = cwd;
 
     const { writeClaudeMemory, claudeMemoryStatus, resolveClaudeMemoryPath, isNonProjectRoot } = await fafCli;
 

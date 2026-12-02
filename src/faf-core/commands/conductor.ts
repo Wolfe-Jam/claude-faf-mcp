@@ -23,12 +23,13 @@ export interface ConductorCommandResult {
  */
 export async function conductorExportCommand(projectPath: string): Promise<ConductorCommandResult> {
   // faf-cli's finder (the folder, then one level up); conductor/ goes next to
-  // the .faf it renders, never in the home folder or the filesystem root.
+  // the .faf it renders (no `faf` command writes it, so there is no folder of
+  // the CLI's to match), never in the home folder or the filesystem root.
   const source = await exportSource(projectPath, 'conductor/');
   if (!source.ok) {
     return { success: false, action: 'export', message: source.message };
   }
-  const { fafPath, dir } = source;
+  const { fafPath, fafDir: dir } = source;
 
   const fafData = await readFafMapping(fafPath);
   const result = await conductorExport(fafData, dir);

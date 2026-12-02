@@ -13,8 +13,9 @@
  * `where` as "Deployed:" and wrote a one-line GEMINI.md.
  *
  * The .faf is the one faf-cli's finder picks (the folder, then one level up)
- * and the file goes next to it, never in the home folder or the filesystem
- * root. A write that fails or is refused leaves the file as it was, and the
+ * and the file goes in the folder asked for, as `faf export` there writes it
+ * (naming `../project.faf` for one a folder up), never in the home folder or
+ * the filesystem root. A write that fails or is refused leaves the file as it was, and the
  * result says so.
  */
 import * as fs from 'fs';

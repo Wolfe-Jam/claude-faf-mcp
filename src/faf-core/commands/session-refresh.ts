@@ -112,11 +112,13 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     // as new as project.faf → no WRITE (no mtime churn), but the heartbeat still
     // hands over the baton. An older writer's block is stale: rewritten once.
     const found = claudeContent !== null ? findFafBlock(claudeContent) : null;
-    // A block that doesn't import an AGENTS.md sitting beside it is not
-    // current either: `faf sync` would add the @AGENTS.md import.
+    // The @AGENTS.md import must match what `faf sync` would write: present
+    // exactly when an AGENTS.md sits beside CLAUDE.md. Either way round, a
+    // block that disagrees is not current.
+    const imports = claudeMdImportsAgents(projectDir);
     const current = found !== null && claudeContent !== null &&
       claudeContent.slice(found.start, found.end).includes(CURRENT_FOOTER) &&
-      !(agentsMdBeside(projectDir) && claudeMdImportsAgents(projectDir) === false);
+      (imports === null || imports === agentsMdBeside(projectDir));
     if (claudeStat && current && claudeStat.mtimeMs >= fafStat.mtimeMs) {
       return { action: 'fresh', message: `faf: context ${seal ? `${seal} — ` : ''}fresh${intentSuffix}`.replace('  ', ' ') };
     }

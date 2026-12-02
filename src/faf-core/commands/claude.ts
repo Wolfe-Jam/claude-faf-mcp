@@ -12,7 +12,8 @@
  * this code never did.
  *
  * The .faf is found with faf-cli's finder (the folder, then one level up —
- * project.faf, else .faf) and CLAUDE.md is written next to it. The older
+ * project.faf, else .faf) and CLAUDE.md is written in the folder asked for,
+ * as `faf sync` there writes it. The older
  * `project: <name>` shape is lifted at the read boundary, so the title keeps
  * the project's name.
  */
@@ -188,7 +189,7 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
 
   try {
     // faf-cli's finder: the .faf readers accept (project.faf, else .faf; the
-    // folder, then one level up). CLAUDE.md goes next to it.
+    // folder, then one level up). CLAUDE.md goes in the folder asked for.
     const source = await exportSource(projectPath, 'CLAUDE.md');
     if (!source.ok) {
       result.message = source.message;
@@ -233,10 +234,23 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
       }
     }
 
-    // CLAUDE.md is faf-cli's render of project.faf, injected with faf-cli's
-    // injector: only the faf-managed block changes, the rest of the file is kept.
+    // CLAUDE.md last: `faf sync`'s own call, through faf-cli's injector (only
+    // the faf-managed block changes). A refused CLAUDE.md (a link out of the
+    // folder, not UTF-8, changed on disk) is reported with the files written
+    // above it, never instead of them.
     const claudePath = path.join(projectDir, 'CLAUDE.md');
-    const written = await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
+    let written: Awaited<ReturnType<typeof writeClaudeFromFaf>>;
+    try {
+      written = await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
+    } catch (error) {
+      result.filesChanged.push(...also);
+      result.filesFailed.push({ file: claudePath, reason: error instanceof Error ? error.message : String(error) });
+      // The tool reply leads with "Not written:"; this names the file and why.
+      result.message = `CLAUDE.md — ${error instanceof Error ? error.message : String(error)}`;
+      if (also.length) {result.message += `\nWritten before it: ${also.map((f) => path.relative(projectDir, f)).join(', ')}`;}
+      result.duration = Date.now() - startTime;
+      return result;
+    }
 
     result.success = true;
     result.direction = 'faf-to-claude';

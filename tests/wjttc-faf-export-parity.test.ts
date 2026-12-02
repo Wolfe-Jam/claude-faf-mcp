@@ -20,6 +20,7 @@ import { execFileSync } from 'child_process';
 import { ClaudeFafMcpServer } from '../src/server.js';
 import { sessionRefresh } from '../src/faf-core/commands/session-refresh.js';
 import { agentsExportCommand } from '../src/faf-core/commands/agents.js';
+import { conductorExportCommand } from '../src/faf-core/commands/conductor.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
@@ -146,6 +147,54 @@ describe('claude-faf-mcp writes what faf export / faf sync write (faf-cli 8.13.2
     const second = await sessionRefresh(mine.dir);
     expect(second.action).toBe('refreshed');
     expect(read(path.join(mine.dir, 'CLAUDE.md'))).toContain('@AGENTS.md');
+    expect((await sessionRefresh(mine.dir)).action).toBe('fresh');
+  });
+
+  test('a linked facts file (project.faf → conf/base.faf) is named project.faf, as faf export / faf sync name it', async () => {
+    const mine = repo('project.faf');
+    const theirs = repo('project.faf');
+    for (const r of [mine, theirs]) {
+      fs.mkdirSync(path.join(r.dir, 'conf'));
+      fs.renameSync(path.join(r.dir, 'project.faf'), path.join(r.dir, 'conf', 'base.faf'));
+      fs.symlinkSync(path.join('conf', 'base.faf'), path.join(r.dir, 'project.faf'));
+    }
+    const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine.dir, all: true } })) as R;
+    expect(r.isError).toBeFalsy();
+    execFileSync(process.execPath, [CLI, 'export', '--agents', '--gemini', '--cursor', '--copilot'], { cwd: theirs.dir, stdio: 'ignore' });
+    execFileSync(process.execPath, [CLI, 'sync'], { cwd: theirs.dir, stdio: 'ignore' });
+    for (const f of FILES) {expect(read(path.join(mine.dir, f))).toBe(read(path.join(theirs.dir, f)));}
+    expect(stripTs(read(path.join(mine.dir, 'CLAUDE.md')))).toBe(stripTs(read(path.join(theirs.dir, 'CLAUDE.md'))));
+    for (const f of [...FILES, 'CLAUDE.md']) {expect(read(path.join(mine.dir, f))).not.toContain('base.faf');}
+  });
+
+  test('a refused CLAUDE.md is reported with the files written before it', async () => {
+    const mine = repo('project.faf', false);
+    const outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cfm-out-')));
+    roots.push(outside);
+    fs.writeFileSync(path.join(outside, 'CLAUDE.md'), '# elsewhere\n');
+    fs.symlinkSync(path.join(outside, 'CLAUDE.md'), path.join(mine.dir, 'CLAUDE.md'));
+    const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine.dir, all: true } })) as R;
+    expect(r.isError).toBe(true);
+    const t = r.content.map((c) => c.text ?? '').join('\n');
+    expect(t).toContain('Written before it: AGENTS.md, .cursorrules, GEMINI.md, .github/copilot-instructions.md');
+    expect(read(path.join(outside, 'CLAUDE.md'))).toBe('# elsewhere\n');
+  });
+
+  test('faf_conductor from a folder below writes conductor/ beside the .faf (no faf command writes it)', async () => {
+    const mine = repo('project.faf', false);
+    const r = await conductorExportCommand(mine.pkg);
+    expect(r.success).toBe(true);
+    expect(fs.existsSync(path.join(mine.dir, 'conductor'))).toBe(true);
+    expect(fs.existsSync(path.join(mine.pkg, 'conductor'))).toBe(false);
+  });
+
+  test('session refresh drops the @AGENTS.md import once AGENTS.md is gone, as faf sync would (it reads ./project.faf only, by design)', async () => {
+    const mine = repo('project.faf');
+    expect((await sessionRefresh(mine.dir)).action).toBe('created');
+    expect(read(path.join(mine.dir, 'CLAUDE.md'))).toContain('@AGENTS.md');
+    fs.rmSync(path.join(mine.dir, 'AGENTS.md'));
+    expect((await sessionRefresh(mine.dir)).action).toBe('refreshed');
+    expect(read(path.join(mine.dir, 'CLAUDE.md'))).not.toContain('@AGENTS.md');
     expect((await sessionRefresh(mine.dir)).action).toBe('fresh');
   });
 });

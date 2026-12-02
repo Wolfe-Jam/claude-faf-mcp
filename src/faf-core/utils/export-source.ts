@@ -13,7 +13,7 @@ import * as path from 'path';
 import { fafCli } from '../../utils/faf-cli-bridge.js';
 
 export type ExportSource =
-  | { ok: true; fafPath: string; dir: string }
+  | { ok: true; fafPath: string; dir: string; fafDir: string }
   | { ok: false; message: string };
 
 /**
@@ -38,5 +38,5 @@ export async function exportSource(projectPath: string, file: string): Promise<E
       message: `${fafPath} sits in your home folder (or the filesystem root), not a project, so faf writes no ${file} there. Pass the project folder as path.`,
     };
   }
-  return { ok: true, fafPath, dir };
+  return { ok: true, fafPath, dir, fafDir: path.dirname(path.resolve(fafPath)) };
 }
