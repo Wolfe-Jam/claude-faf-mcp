@@ -322,6 +322,18 @@ describe('#80 — the npm package holds what it should', () => {
     expect(files).toContain('assets/icons/faf-icon-512.png'); // the manifest icon
   });
 
+  test('every file named in `files` is in git: CI packs a checkout, so a file only on one machine never ships (7.3.0)', () => {
+    // 7.3.0 listed AGENTS.md in files while .gitignore's *.md rule kept it out
+    // of the repo: the local pack had it, the release's checkout did not.
+    const plain = (pkg().files as string[]).filter((f) => !f.startsWith('!') && !/[*?[]/.test(f));
+    const untracked = plain.filter((f) => {
+      const r = spawnSync('git', ['ls-files', '--error-unmatch', f], { cwd: ROOT, encoding: 'utf-8' });
+      return r.status !== 0;
+    });
+    expect(untracked).toEqual([]);
+    expect(plain).toContain('AGENTS.md');
+  });
+
   test('main is side-effect free and differs from the bin: importing it starts no server', async () => {
     const p = pkg();
     expect(p.main).not.toBe(p.bin['claude-faf-mcp']);

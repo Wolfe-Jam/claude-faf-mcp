@@ -52,6 +52,7 @@ AGENTS.md carries the release gate and CI, CLAUDE.md imports AGENTS.md, and ever
 - **Files land in the folder asked for**, naming `../project.faf` from a folder below the project, as `faf sync` there does.
 - **CLAUDE.md imports AGENTS.md**, from the first `faf_sync { all }` on; the session refresh keeps it in step.
 - **Upgrade note:** files written beside the `.faf` by an older sync from a subfolder are left as they are; the next `faf_sync` writes in the folder asked for.
+- **7.3.1:** AGENTS.md is in the repo and the package (7.3.0 was tagged but never published).
 
 ## v7.2.0 — The Human Slots Edition
 
@@ -151,7 +152,7 @@ Needs Node 22 or later.
 
 ### Claude Desktop — one click
 
-[**⬇ Download `claude-faf-mcp-7.3.0.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.0/claude-faf-mcp-7.3.0.mcpb)
+[**⬇ Download `claude-faf-mcp-7.3.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb)
 
 Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 14 tools.
 

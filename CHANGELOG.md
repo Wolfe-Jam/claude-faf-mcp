@@ -1,5 +1,5 @@
 <!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude Desktop — persistent project context, Core tools composed from faf-cli -->
-<!-- faf: doc=changelog | latest=v7.3.0 | canonical=project.faf | family=FAF -->
+<!-- faf: doc=changelog | latest=v7.3.1 | canonical=project.faf | family=FAF -->
 
 # Changelog
 
@@ -8,6 +8,14 @@ All notable changes to claude-faf-mcp will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [7.3.1] - 2026-12-02 — The Same Bytes Edition
+
+AGENTS.md is in the repo and the package; 7.3.0 was tagged but never published.
+
+### Fixed
+
+- **AGENTS.md ships.** `.gitignore`'s `*.md` rule kept AGENTS.md out of the repo, so the v7.3.0 checkout had no AGENTS.md and the shipped CLAUDE.md would have imported a missing file. It is tracked now, and a test checks that every file named in `files` is in git. 7.3.0 was not published to npm; this is that release, complete.
 
 ## [7.3.0] - 2026-12-02 — The Same Bytes Edition
 
