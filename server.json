@@ -53,7 +53,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb",
       "version": "7.3.1",
-      "fileSha256": "1e928da8ffb470e357e716fbca510771858f4a7b9f90d9e74a2dcc0429371456",
+      "fileSha256": "e17d16a902fc0b0b26ae5895a7dc634b4d63ae374bee2155ce16c132fc87f006",
       "transport": {
         "type": "stdio"
       }

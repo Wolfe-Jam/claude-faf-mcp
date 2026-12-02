@@ -4,7 +4,7 @@
 
 # AGENTS.md — claude-faf-mcp
 
-Persistent project context for Claude — define once, never re-explain — TypeScript · type: mcp · v7.3.0
+Persistent project context for Claude — define once, never re-explain — TypeScript · type: mcp · v7.3.1
 
 > Authored by faf — do not edit the managed block; refresh with `faf export --agents`. Hand-written content outside the managed block is preserved.
 
