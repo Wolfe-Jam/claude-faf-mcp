@@ -75,13 +75,18 @@ export async function exportFormat(projectPath: string, file: FormatFile): Promi
     existed = fs.existsSync(outputPath);
     const note = cli.legacyStampNoteAt(outputPath, file, format.markers?.[0], format.markers?.[1], { root: dir });
     format.write(cli, dir, data, cli.factsRefFor(dir, fafPath));
+    // `faf export --agents`'s hint: CLAUDE.md beside it doesn't import AGENTS.md yet.
+    const hint = file === 'AGENTS.md' && cli.agentsMdBeside(dir) && cli.claudeMdImportsAgents(dir) === false
+      ? 'Run faf_sync so CLAUDE.md imports AGENTS.md.'
+      : null;
+    const warnings = [note, hint].filter((w): w is string => w !== null);
     return {
       success: true,
       message: (existed
         ? `Wrote faf's block into ${outputPath} from ${fafPath}; every line outside the block is kept`
-        : `Wrote ${outputPath} from ${fafPath}`) + (note ? `\n${note}` : ''),
+        : `Wrote ${outputPath} from ${fafPath}`) + warnings.map((w) => `\n${w}`).join(''),
       data: { filePath: outputPath },
-      ...(note ? { warnings: [note] } : {}),
+      ...(warnings.length ? { warnings } : {}),
     };
   } catch (error) {
     return { success: false, message: notWritten(outputPath, error, existed) };

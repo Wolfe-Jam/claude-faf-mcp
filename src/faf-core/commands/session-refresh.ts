@@ -3,7 +3,7 @@
  *
  * What the Claude Code SessionStart hook runs: ONE cheap, deterministic action —
  * refresh CLAUDE.md's faf-managed block from project.faf, non-destructively
- * (faf-cli's renderClaudeMd, written through faf-cli's writeClaudeMd) —
+ * (faf-cli's syncClaudeMd, the same call `faf sync` makes) —
  * then hand over the baton: a ONE-LINE heartbeat carrying the ✪-ladder seal and
  * score. The line is a relay — it proves the native integration is alive (a
  * silent hook is indistinguishable from a broken one) and it grounds the model
@@ -89,7 +89,7 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     }
 
     // faf-cli's readers, block finder, guard and injector.
-    const { findFafBlock, readFafRaw, readClaudeMd, resolveInside, isNonProjectRoot } = await fafCli;
+    const { findFafBlock, readFafRaw, readClaudeMd, resolveInside, isNonProjectRoot, claudeMdImportsAgents, agentsMdBeside } = await fafCli;
 
     // Home or the filesystem root is no project: the CLAUDE.md there is global.
     if (isNonProjectRoot(projectDir)) {
@@ -112,8 +112,11 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     // as new as project.faf → no WRITE (no mtime churn), but the heartbeat still
     // hands over the baton. An older writer's block is stale: rewritten once.
     const found = claudeContent !== null ? findFafBlock(claudeContent) : null;
+    // A block that doesn't import an AGENTS.md sitting beside it is not
+    // current either: `faf sync` would add the @AGENTS.md import.
     const current = found !== null && claudeContent !== null &&
-      claudeContent.slice(found.start, found.end).includes(CURRENT_FOOTER);
+      claudeContent.slice(found.start, found.end).includes(CURRENT_FOOTER) &&
+      !(agentsMdBeside(projectDir) && claudeMdImportsAgents(projectDir) === false);
     if (claudeStat && current && claudeStat.mtimeMs >= fafStat.mtimeMs) {
       return { action: 'fresh', message: `faf: context ${seal ? `${seal} — ` : ''}fresh${intentSuffix}`.replace('  ', ' ') };
     }

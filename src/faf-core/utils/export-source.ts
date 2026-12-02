@@ -3,10 +3,12 @@
  *
  * One finder for the whole server: faf-cli's findFafFile — project.faf, else
  * .faf, in the folder and then one level up (a link out of the project is
- * refused). An export writes its file next to the .faf it renders, so the
- * result names both paths. It never writes in the home folder or the
+ * refused). An export writes its file in the folder asked for, as `faf export`
+ * and `faf sync` do, and names the .faf from there (factsRefFor:
+ * `../project.faf` for one a folder up), so the result names both paths. It never writes in the home folder or the
  * filesystem root (faf-cli's isNonProjectRoot: device and inode, not spelling).
  */
+import * as fs from 'fs';
 import * as path from 'path';
 import { fafCli } from '../../utils/faf-cli-bridge.js';
 
@@ -21,12 +23,16 @@ export type ExportSource =
  */
 export async function exportSource(projectPath: string, file: string): Promise<ExportSource> {
   const { findFafFile, isNonProjectRoot } = await fafCli;
-  const fafPath = findFafFile(projectPath);
-  if (!fafPath) {
+  // The folder asked for (a path to the .faf itself means its folder). A
+  // folder that isn't there finds nothing.
+  let stat: fs.Stats | null = null;
+  try { stat = fs.statSync(projectPath); } catch { stat = null; }
+  const dir = stat === null ? null : path.resolve(stat.isDirectory() ? projectPath : path.dirname(projectPath));
+  const fafPath = dir === null ? null : findFafFile(dir);
+  if (!fafPath || dir === null) {
     return { ok: false, message: `No project.faf (or .faf) in ${projectPath} or the folder above it, so ${file} was not written. Run faf_init first.` };
   }
-  const dir = path.dirname(path.resolve(fafPath));
-  if (isNonProjectRoot(dir)) {
+  if (isNonProjectRoot(dir) || isNonProjectRoot(path.dirname(path.resolve(fafPath)))) {
     return {
       ok: false,
       message: `${fafPath} sits in your home folder (or the filesystem root), not a project, so faf writes no ${file} there. Pass the project folder as path.`,

@@ -1,9 +1,9 @@
 /**
  * Claude command — writes CLAUDE.md from project.faf, one direction.
  *
- * CLAUDE.md is faf-cli's render of project.faf (renderClaudeMd — the same
- * bytes `faf sync` pushes), written through faf-cli's injector (writeClaudeMd),
- * so content outside the faf-managed block survives. With agents / cursor /
+ * CLAUDE.md is what `faf sync` writes (faf-cli's syncClaudeMd: the facts file
+ * named as found, the @AGENTS.md import when an AGENTS.md sits beside it),
+ * through faf-cli's injector, so content outside the faf-managed block survives. With agents / cursor /
  * gemini / copilot / all it also writes AGENTS.md, .cursorrules, GEMINI.md and
  * .github/copilot-instructions.md with faf-cli's writers (utils/export-format.ts);
  * a requested file that is not written is named in the result with its reason
@@ -137,7 +137,7 @@ export async function writeClaudeFromFaf(
   dir: string,
   data: Record<string, unknown>,
   legacyProject: string | null,
-  fafPath?: string,
+  fafPath: string,
 ): Promise<ClaudeWrite> {
   const { readClaudeMd, syncClaudeMd, factsRefFor, legacyStampNoteAt, findFafBlock, safeWriteFile } = await fafCli;
   const claudePath = path.join(dir, 'CLAUDE.md');
@@ -148,7 +148,7 @@ export async function writeClaudeFromFaf(
 
   // `faf sync`'s own call (faf-cli 8.13.0+): the facts file named as found
   // (factsRefFor), and the @AGENTS.md import when an AGENTS.md sits beside.
-  syncClaudeMd(dir, data, fafPath ? factsRefFor(dir, fafPath) : 'project.faf');
+  syncClaudeMd(dir, data, factsRefFor(dir, fafPath));
   let after = readClaudeMd(dir);
 
   if (after !== null && looksOld(after)) {
@@ -212,6 +212,27 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
       /* the kernel could not read it: the score stays unknown */
     }
 
+    // The requested formats first: CLAUDE.md imports AGENTS.md only when an
+    // AGENTS.md sits beside it, so AGENTS.md is written before CLAUDE.md
+    // (`faf export` then `faf sync`).
+    const also: string[] = [];
+    // Each requested format is faf-cli's writer. A format that is not written
+    // is reported with its reason — never dropped from the reply.
+    const requested: FormatFile[] = [
+      ...(options.agents || options.all ? ['AGENTS.md' as const] : []),
+      ...(options.cursor || options.all ? ['.cursorrules' as const] : []),
+      ...(options.gemini || options.all ? ['GEMINI.md' as const] : []),
+      ...(options.copilot || options.all ? ['.github/copilot-instructions.md' as const] : []),
+    ];
+    for (const file of requested) {
+      const r = await exportFormat(projectDir, file);
+      if (r.success) {
+        also.push(path.join(projectDir, file));
+      } else {
+        result.filesFailed.push({ file: path.join(projectDir, file), reason: r.message });
+      }
+    }
+
     // CLAUDE.md is faf-cli's render of project.faf, injected with faf-cli's
     // injector: only the faf-managed block changes, the rest of the file is kept.
     const claudePath = path.join(projectDir, 'CLAUDE.md');
@@ -226,22 +247,7 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
     for (const note of written.notes) {result.message += `\n${note}`;}
     if (legacyProject !== null) {result.message += `\n${legacyProjectHint(path.basename(fafPath), legacyProject)}`;}
 
-    // Each requested format is faf-cli's writer. A format that is not written
-    // is reported with its reason — never dropped from the reply.
-    const requested: FormatFile[] = [
-      ...(options.agents || options.all ? ['AGENTS.md' as const] : []),
-      ...(options.cursor || options.all ? ['.cursorrules' as const] : []),
-      ...(options.gemini || options.all ? ['GEMINI.md' as const] : []),
-      ...(options.copilot || options.all ? ['.github/copilot-instructions.md' as const] : []),
-    ];
-    for (const file of requested) {
-      const r = await exportFormat(projectDir, file);
-      if (r.success) {
-        result.filesChanged.push(path.join(projectDir, file));
-      } else {
-        result.filesFailed.push({ file: path.join(projectDir, file), reason: r.message });
-      }
-    }
+    result.filesChanged.push(...also);
 
     if (result.filesChanged.length > 1) {
       result.message += ` | Also synced: ${result.filesChanged.slice(1).map((f) => path.relative(projectDir, f)).join(', ')}`;

@@ -347,8 +347,9 @@ describe('R2-8 — faf-cli ^8.13.2 (always-33, skills detection, human slots sug
   test('package.json pins faf-cli ^8.13.2, and the faf-cli installed is 8.13.2 or later', () => {
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
     expect(pkg.dependencies['faf-cli']).toBe('^8.13.2');
-    const [major, minor] = String(bundledFafCliVersion()).split('.').map((n) => parseInt(n, 10));
+    const [major, minor, patch] = String(bundledFafCliVersion()).split('.').map((n) => parseInt(n, 10));
     expect(major).toBe(8); // the always-33 engine
+    expect(minor * 1000 + patch).toBeGreaterThanOrEqual(13 * 1000 + 2); // 8.13.2: factsRefFor names a linked facts file as found (#296)
     expect(minor).toBeGreaterThanOrEqual(13); // 8.5.0 detects skills repos; 8.10.0 leaves the goal and six W's to a person (suggestIntent); 8.13.0 AGENTS.md reads the release gate and CI
   });
 

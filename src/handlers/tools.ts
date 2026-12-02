@@ -3852,8 +3852,8 @@ faf_quick only creates a new file, so it wrote nothing. faf_auto writes each fac
         }
       }
 
-      // Check 6: CLAUDE.md exists — next to the .faf (where faf_sync writes it)
-      const claudePath = pathModule.join(fafResult ? fafResult.dir : cwd, 'CLAUDE.md');
+      // Check 6: CLAUDE.md exists — in this folder (where faf_sync and faf sync write it)
+      const claudePath = pathModule.join(cwd, 'CLAUDE.md');
       if (!fs.existsSync(claudePath)) {
         results.push({
           status: 'warning',

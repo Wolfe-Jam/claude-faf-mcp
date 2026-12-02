@@ -8,8 +8,9 @@
  *   - a number in project.faf renders as written (`2026.10`, not `2026.1`)
  *   - a legacy `.faf` is named `.faf` in every file (claim=, the pointer)
  *   - CLAUDE.md carries `faf sync`'s @AGENTS.md import when AGENTS.md is beside it
- * claude-faf-mcp writes beside the facts file (a project.faf one folder up
- * included), so the reference runs in that folder too.
+ *   - a project.faf one folder up is named `../project.faf`, and the files land in
+ *     the folder asked for, as `faf export` / `faf sync` run there put them
+ *   - a fresh repo (no AGENTS.md yet): AGENTS.md is written before CLAUDE.md
  */
 import { describe, test, expect, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'fs';
@@ -17,6 +18,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
 import { ClaudeFafMcpServer } from '../src/server.js';
+import { sessionRefresh } from '../src/faf-core/commands/session-refresh.js';
+import { agentsExportCommand } from '../src/faf-core/commands/agents.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
@@ -42,8 +45,9 @@ const roots: string[] = [];
 let client: Client;
 let server: ClaudeFafMcpServer;
 
-/** A repo whose facts file is `name`; `pkg` is a folder below it. */
-function repo(name: 'project.faf' | '.faf'): { dir: string; pkg: string } {
+/** A repo whose facts file is `name`; `pkg` is a folder below it. With
+ *  `agents`, an AGENTS.md of the team's own is already there. */
+function repo(name: 'project.faf' | '.faf', agents = true): { dir: string; pkg: string } {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'cfm-parity-')));
   roots.push(root);
   const dir = path.join(root, 'app');
@@ -51,7 +55,10 @@ function repo(name: 'project.faf' | '.faf'): { dir: string; pkg: string } {
   fs.mkdirSync(pkg, { recursive: true });
   fs.writeFileSync(path.join(dir, name), FAF);
   fs.writeFileSync(path.join(dir, 'package.json'), PKG);
-  fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Team notes\n');
+  if (agents) {
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Team notes\n');
+    fs.writeFileSync(path.join(pkg, 'AGENTS.md'), '# Package notes\n');
+  }
   return { dir, pkg };
 }
 
@@ -71,24 +78,74 @@ afterAll(async () => {
 });
 
 describe('claude-faf-mcp writes what faf export / faf sync write (faf-cli 8.13.2)', () => {
-  for (const [name, from] of [['project.faf', 'dir'], ['.faf', 'dir'], ['project.faf', 'pkg']] as const) {
-    test(`${name}, path = ${from === 'dir' ? 'the project' : 'a folder below it'}: faf_sync { all } = faf export + faf sync`, async () => {
-      const mine = repo(name);
-      const theirs = repo(name);
-      const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine[from], all: true } })) as R;
+  const cases = [
+    ['project.faf', 'dir', true], ['.faf', 'dir', true], ['project.faf', 'pkg', true],
+    ['project.faf', 'dir', false], ['.faf', 'dir', false], ['project.faf', 'pkg', false],
+  ] as const;
+  for (const [name, at, agents] of cases) {
+    test(`${name}, path = ${at === 'dir' ? 'the project' : 'a folder below it'}, ${agents ? 'AGENTS.md there' : 'fresh repo'}: faf_sync { all } = faf export + faf sync`, async () => {
+      const mine = repo(name, agents);
+      const theirs = repo(name, agents);
+      const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine[at], all: true } })) as R;
       expect(r.isError).toBeFalsy();
-      execFileSync(process.execPath, [CLI, 'export', '--agents', '--gemini', '--cursor', '--copilot'], { cwd: theirs.dir, stdio: 'ignore' });
-      execFileSync(process.execPath, [CLI, 'sync'], { cwd: theirs.dir, stdio: 'ignore' });
+      execFileSync(process.execPath, [CLI, 'export', '--agents', '--gemini', '--cursor', '--copilot'], { cwd: theirs[at], stdio: 'ignore' });
+      execFileSync(process.execPath, [CLI, 'sync'], { cwd: theirs[at], stdio: 'ignore' });
       for (const f of FILES) {
-        expect(read(path.join(mine.dir, f))).toBe(read(path.join(theirs.dir, f)));
+        expect(read(path.join(mine[at], f))).toBe(read(path.join(theirs[at], f)));
       }
-      const claude = read(path.join(mine.dir, 'CLAUDE.md'));
-      expect(stripTs(claude)).toBe(stripTs(read(path.join(theirs.dir, 'CLAUDE.md'))));
+      const claude = read(path.join(mine[at], 'CLAUDE.md'));
+      expect(stripTs(claude)).toBe(stripTs(read(path.join(theirs[at], 'CLAUDE.md'))));
       expect(claude).toContain('@AGENTS.md');
+      const ref = at === 'pkg' ? '../project.faf' : name;
       for (const f of [...FILES, 'CLAUDE.md']) {
-        expect(read(path.join(mine.dir, f))).toContain(`claim=${name}`);
+        expect(read(path.join(mine[at], f))).toContain(`claim=${ref}`);
       }
-      expect(read(path.join(mine.dir, 'GEMINI.md'))).toContain('2026.10');
+      expect(read(path.join(mine[at], 'GEMINI.md'))).toContain('2026.10');
     });
   }
+
+  test('faf_sync with no format flag = faf sync (CLAUDE.md only)', async () => {
+    const mine = repo('project.faf');
+    const theirs = repo('project.faf');
+    const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine.dir } })) as R;
+    expect(r.isError).toBeFalsy();
+    execFileSync(process.execPath, [CLI, 'sync'], { cwd: theirs.dir, stdio: 'ignore' });
+    expect(stripTs(read(path.join(mine.dir, 'CLAUDE.md')))).toBe(stripTs(read(path.join(theirs.dir, 'CLAUDE.md'))));
+    expect(fs.existsSync(path.join(mine.dir, 'GEMINI.md'))).toBe(false);
+  });
+
+  test('CLAUDE.md linked to AGENTS.md: faf_sync { agents } leaves what faf export --agents then faf sync leave', async () => {
+    const mine = repo('project.faf', false);
+    const theirs = repo('project.faf', false);
+    for (const r of [mine, theirs]) {
+      fs.writeFileSync(path.join(r.dir, 'AGENTS.md'), '# Shared notes\n');
+      fs.symlinkSync('AGENTS.md', path.join(r.dir, 'CLAUDE.md'));
+    }
+    const r = (await client.callTool({ name: 'faf_sync', arguments: { path: mine.dir, agents: true } })) as R;
+    expect(r.isError).toBeFalsy();
+    execFileSync(process.execPath, [CLI, 'export', '--agents'], { cwd: theirs.dir, stdio: 'ignore' });
+    execFileSync(process.execPath, [CLI, 'sync'], { cwd: theirs.dir, stdio: 'ignore' });
+    expect(stripTs(read(path.join(mine.dir, 'AGENTS.md')))).toBe(stripTs(read(path.join(theirs.dir, 'AGENTS.md'))));
+  });
+
+  test('the AGENTS.md export says when CLAUDE.md does not import it yet, as faf export --agents does', async () => {
+    const mine = repo('project.faf', false);
+    const first = (await client.callTool({ name: 'faf_sync', arguments: { path: mine.dir } })) as R;
+    expect(first.isError).toBeFalsy();
+    const r = await agentsExportCommand(mine.dir, { force: true });
+    expect(r.success).toBe(true);
+    expect(r.message).toContain('Run faf_sync so CLAUDE.md imports AGENTS.md.');
+  });
+
+  test('session refresh: a CLAUDE.md that does not import the AGENTS.md beside it is refreshed, not "fresh"', async () => {
+    const mine = repo('project.faf', false);
+    const first = await sessionRefresh(mine.dir);
+    expect(first.action).toBe('created');
+    expect(read(path.join(mine.dir, 'CLAUDE.md'))).not.toContain('@AGENTS.md');
+    fs.writeFileSync(path.join(mine.dir, 'AGENTS.md'), '# Team notes\n');
+    const second = await sessionRefresh(mine.dir);
+    expect(second.action).toBe('refreshed');
+    expect(read(path.join(mine.dir, 'CLAUDE.md'))).toContain('@AGENTS.md');
+    expect((await sessionRefresh(mine.dir)).action).toBe('fresh');
+  });
 });
