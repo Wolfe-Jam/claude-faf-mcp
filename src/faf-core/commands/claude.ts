@@ -137,15 +137,18 @@ export async function writeClaudeFromFaf(
   dir: string,
   data: Record<string, unknown>,
   legacyProject: string | null,
+  fafPath?: string,
 ): Promise<ClaudeWrite> {
-  const { readClaudeMd, renderClaudeMd, writeClaudeMd, legacyStampNoteAt, findFafBlock, safeWriteFile } = await fafCli;
+  const { readClaudeMd, syncClaudeMd, factsRefFor, legacyStampNoteAt, findFafBlock, safeWriteFile } = await fafCli;
   const claudePath = path.join(dir, 'CLAUDE.md');
   const before = readClaudeMd(dir);
   const notes: string[] = [];
   const stamp = legacyStampNoteAt(claudePath, 'CLAUDE.md');
   if (stamp) {notes.push(stamp);}
 
-  writeClaudeMd(dir, renderClaudeMd(data));
+  // `faf sync`'s own call (faf-cli 8.13.0+): the facts file named as found
+  // (factsRefFor), and the @AGENTS.md import when an AGENTS.md sits beside.
+  syncClaudeMd(dir, data, fafPath ? factsRefFor(dir, fafPath) : 'project.faf');
   let after = readClaudeMd(dir);
 
   if (after !== null && looksOld(after)) {
@@ -212,7 +215,7 @@ export async function claudeExportCommand(projectPath: string, options: ClaudeEx
     // CLAUDE.md is faf-cli's render of project.faf, injected with faf-cli's
     // injector: only the faf-managed block changes, the rest of the file is kept.
     const claudePath = path.join(projectDir, 'CLAUDE.md');
-    const written = await writeClaudeFromFaf(projectDir, data, legacyProject);
+    const written = await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
 
     result.success = true;
     result.direction = 'faf-to-claude';

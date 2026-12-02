@@ -27,7 +27,8 @@ import { notWritten } from '../../utils/write-outcome.js';
 type FafCli = Awaited<typeof fafCli>;
 /** faf-cli's FafData, as its writers take it. */
 type FafData = Parameters<FafCli['writeAgentsMd']>[1];
-type Writer = (cli: FafCli, dir: string, data: FafData) => void;
+/** factsRef: how the file names the facts file (factsRefFor), as `faf export` passes it. */
+type Writer = (cli: FafCli, dir: string, data: FafData, factsRef: string) => void;
 
 export interface ExportFormatResult {
   success: boolean;
@@ -39,17 +40,17 @@ export interface ExportFormatResult {
 /** The four formats faf-cli writes, by the file each one writes. */
 export const FORMATS = {
   'AGENTS.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeAgentsMd(dir, cli.enrichFromRepo(dir, data)),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeAgentsMd(dir, cli.enrichFromRepo(dir, data), factsRef),
   },
   '.cursorrules': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeCursorrules(dir, data),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeCursorrules(dir, data, factsRef),
     markers: ['# faf:start', '# faf:end'] as [string, string],
   },
   'GEMINI.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeGeminiMd(dir, cli.enrichFromRepo(dir, data)),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeGeminiMd(dir, cli.enrichFromRepo(dir, data), factsRef),
   },
   '.github/copilot-instructions.md': {
-    write: (cli: FafCli, dir: string, data: FafData) => cli.writeCopilotInstructions(dir, data),
+    write: (cli: FafCli, dir: string, data: FafData, factsRef: string) => cli.writeCopilotInstructions(dir, data, factsRef),
   },
 } as const;
 
@@ -73,7 +74,7 @@ export async function exportFormat(projectPath: string, file: FormatFile): Promi
     const cli = await fafCli;
     existed = fs.existsSync(outputPath);
     const note = cli.legacyStampNoteAt(outputPath, file, format.markers?.[0], format.markers?.[1], { root: dir });
-    format.write(cli, dir, data);
+    format.write(cli, dir, data, cli.factsRefFor(dir, fafPath));
     return {
       success: true,
       message: (existed

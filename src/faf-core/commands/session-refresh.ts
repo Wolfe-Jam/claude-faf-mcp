@@ -123,7 +123,7 @@ export async function sessionRefresh(projectDir: string = process.cwd()): Promis
     parseFafYaml(fafContent, { filepath: fafPath });
 
     const { data, legacyProject } = await readFafData(fafPath);
-    await writeClaudeFromFaf(projectDir, data, legacyProject);
+    await writeClaudeFromFaf(projectDir, data, legacyProject, fafPath);
 
     return claudeStat === null
       ? { action: 'created', message: `faf: CLAUDE.md created${seal ? ` — ${seal}` : ''}${intentSuffix}` }

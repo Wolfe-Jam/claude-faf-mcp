@@ -3366,7 +3366,7 @@ HOW IT WORKS
     let claudeFailed = false;
     try {
       const { data } = await readFafData(fafPath);
-      const written = await writeClaudeFromFaf(cwd, data, legacyProject);
+      const written = await writeClaudeFromFaf(cwd, data, legacyProject, fafPath);
       claudeOutcome = written.before === null ? 'CLAUDE.md created'
         : written.after === written.before ? 'CLAUDE.md unchanged' : 'CLAUDE.md updated (faf-managed block)';
       steps.push(`✅ ${written.before === null ? 'Created CLAUDE.md' : written.after === written.before ? 'CLAUDE.md already current' : 'Updated CLAUDE.md (faf-managed block)'}`);
