@@ -1,6 +1,6 @@
 {
   "name": "claude-faf-mcp",
-  "version": "7.3.0",
+  "version": "7.3.1",
   "mcpName": "one.faf/claude-faf-mcp",
   "description": "Persistent project context for Claude. IANA-registered .faf format. Core 14 MCP tools (30 with FAF_TOOLS=all).",
   "icon": "./assets/icons/faf-icon-256.png",
@@ -22,7 +22,7 @@
     "check:engines": "node scripts/check-engines.mjs",
     "prepare": "npm run build",
     "sync-version": "node scripts/sync-version.js",
-    "version": "npm run sync-version && git add project.faf manifest.json agent.fafa .well-known/mcp/server-card.json server.json README.md public/index.html package.json glama.json smithery.yaml scripts/postinstall.js CONTRIBUTING.md",
+    "version": "npm run sync-version && git add project.faf AGENTS.md manifest.json agent.fafa .well-known/mcp/server-card.json server.json README.md public/index.html package.json glama.json smithery.yaml scripts/postinstall.js CONTRIBUTING.md",
     "prepublishOnly": "npm run build && npm test && npm run check:engines",
     "postinstall": "node scripts/postinstall.js",
     "debug": "bun --inspect-brk=127.0.0.1:9229 src/index.ts",
