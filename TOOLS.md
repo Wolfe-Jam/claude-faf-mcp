@@ -1,6 +1,6 @@
 # claude-faf-mcp tools
 
-Every tool, one section each: what it does, a real call, and what it returns. Outputs were captured from claude-faf-mcp 7.2.1 (faf-cli 8.10.0 inside) over stdio, in a small Express + TypeScript project (`orders-api`). Long paths are shortened to `~/orders-api`, and long outputs are trimmed where marked `…`.
+Every tool, one section each: what it does, a real call, and what it returns. Outputs were captured from claude-faf-mcp 7.2.1 (faf-cli 8.10.0 inside) over stdio, in a small Express + TypeScript project (`orders-api`); `faf_git`'s with faf-cli 8.15.0 inside. Long paths are shortened to `~/orders-api`, and long outputs are trimmed where marked `…`.
 
 A core set is listed by default. Set `FAF_TOOLS=all` in the server's environment to list the rest. Every tool can be called by name either way.
 
@@ -14,6 +14,7 @@ Most tools take an optional `path`: the project folder, or a file inside it. Wit
 
 ```text
 faf_auto       create or fill project.faf from the repo
+               (faf_git: author one from a github.com repo URL)
 faf_score      the score, and which slots are empty   (details: true lists them)
 faf_go         the goal and six W's, confirmed by the user, until 100%
 faf_trust      a receipt for the score
@@ -84,17 +85,16 @@ Next: faf_score (details: true) | faf_go
 
 ### `faf_git`: Author from a Git Repo
 
-Writes a `project.faf` for a public repo from its URL. It uses the network: a shallow `git clone` into a temp folder, removed afterwards. The goal and six W's stay empty; suggestions from the repo come back for the user to confirm.
+Writes a `project.faf` for a public github.com repo from its URL; other hosts are refused before anything is fetched. It uses the network: a shallow `git clone` into a temp folder, removed afterwards. The goal and six W's stay empty; suggestions from the repo come back for the user to confirm.
 
 ```json
 { "name": "faf_git", "arguments": { "path": "~/git-demo", "url": "https://github.com/Wolfe-Jam/faf" } }
 ```
 
 ```text
-Wrote ~/git-demo/project.faf for https://github.com/Wolfe-Jam/faf.git — faf-cli scores it 22% (RED). The goal and six W's are empty: 4 suggestions wait in the repo, for the user to confirm with faf_go answers:
-  project.goal: Portable, shareable AI-Context for any AI, …  (README.md § first paragraph)
+Wrote ~/git-demo/project.faf for https://github.com/Wolfe-Jam/faf.git — faf-cli scores it 22% (RED). The goal and six W's are empty: 2 suggestions wait in the repo, for the user to confirm with faf_go answers:
+  project.goal: .faf is a YAML format for a project's facts: its name, goal, main language, app type, stack, and the six W's (who, what, why, where, when, how).  (README.md § first sentence)
   human_context.what: .faf (Foundational AI-context Format) - Official format specification  (package.json description)
-  …
 ```
 
 ### `faf_score`: Score .faf

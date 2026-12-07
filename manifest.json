@@ -54,6 +54,10 @@
       "description": "Fill project.faf from the repo's own files, then CLAUDE.md"
     },
     {
+      "name": "faf_git",
+      "description": "Author project.faf from a github.com repo URL (clones it with git: uses the network)"
+    },
+    {
       "name": "faf_score",
       "description": "AI-readiness score (0-100%), from faf-cli"
     },
@@ -100,10 +104,6 @@
     {
       "name": "faf_about",
       "description": "What the .faf format is"
-    },
-    {
-      "name": "faf_git",
-      "description": "Author from a Git Repo"
     }
   ],
   "tools_generated": true,

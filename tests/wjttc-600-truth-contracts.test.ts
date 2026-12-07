@@ -1,5 +1,5 @@
 /**
- * 🏁 WJTTC 6.0.0 — W3: one score, faf-cli's renders, true tool contracts, Core 14
+ * 🏁 WJTTC 6.0.0 — W3: one score, faf-cli's renders, true tool contracts, the Core
  *
  * Audit findings (AUDIT-claude-faf-mcp-6.0.md):
  *   #31 #65      one scorer: faf_go, faf_doctor and the heartbeat report scoreFafYaml;
@@ -11,7 +11,7 @@
  *   #24          faf_check = validateFaf + the scorer's slot states
  *   #33          the exports are faf-cli's renders
  *   #34          no `faf` on PATH is ever run; the resources and faf_debug use the bundled faf-cli
- *   #35 #69      Core 14; prompts faf / faf-bench; every named tool is listed
+ *   #35 #69      the Core; prompts faf / faf-bench; every named tool is listed
  *   #49 #50      descriptions and annotations say what the handlers do
  *   #51 #67 #68  arguments checked against the schema; failures are isError;
  *                -32602 / -32002; no file:// resource; no listChanged
@@ -40,7 +40,7 @@ const ROOT = path.join(import.meta.dir, '..');
 const CORE = [
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench', 'faf_score', 'faf_doctor', 'faf_sync',
   'faf_context', 'faf_trust', 'faf_about', 'faf_etch', 'faf_recall', 'faf_setup', 'faf_tri_sync',
-  'faf_git', // 7.4.0: the front door joins the Core
+  'faf_git', // the front door joins the Core (owner decision 2026-12-01)
 ];
 
 const tmpRoots: string[] = [];

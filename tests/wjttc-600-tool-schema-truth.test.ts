@@ -165,7 +165,7 @@ describe('🏁 WJTTC — tool schema truth', () => {
     // A tool that tells you to run a tool must name a real one. Retired tools
     // are named only to say they are retired; faf_version is the .faf field.
     // A prompt runs on a default install, so every tool it names must be one
-    // a host lists without FAF_TOOLS=all (6.0.0: the Core 14).
+    // a host lists without FAF_TOOLS=all (the Core).
     const prompts = await client.listPrompts();
     const promptText = (await Promise.all(prompts.prompts.map((p) => client.getPrompt({ name: p.name }))))
       .map((g) => g.messages.map((m) => (m.content as { text?: string }).text ?? '').join('\n')).join('\n');

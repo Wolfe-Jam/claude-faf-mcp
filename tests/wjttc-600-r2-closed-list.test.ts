@@ -244,7 +244,7 @@ describe('R2-2 — faf_go never sends the agent back to a faf_auto with nothing 
 
 // ─────────────────────────────────────────────────────────────── R2-3
 describe('R2-3 — the manifest\'s long description names only what a default install lists', () => {
-  test('every tool it names is on the default tools/list; no faf_git line, no GitHub-repo example, no README 6Ws line', async () => {
+  test('every tool it names is on the default tools/list; no GitHub-repo example, no README 6Ws line', async () => {
     const m = JSON.parse(read(path.join(ROOT, 'manifest.json')));
     const listed = new Set((await client.listTools()).tools.map((t) => t.name));
     const named = [...new Set((String(m.long_description).match(/\bfaf_[a-z_]+\b/g) ?? []) as string[])];
@@ -350,7 +350,6 @@ describe('R2-8 — faf-cli ^8.15.0 (always-33, skills detection, human slots sug
     const [major, minor, patch] = String(bundledFafCliVersion()).split('.').map((n) => parseInt(n, 10));
     expect(major).toBe(8); // the always-33 engine
     expect(minor * 1000 + patch).toBeGreaterThanOrEqual(15 * 1000 + 0); // 8.15.0: build, test and lint commands per stack, from what the repo declares
-    expect(minor).toBeGreaterThanOrEqual(15); // 8.5.0 detects skills repos; 8.10.0 leaves the goal and six W's to a person (suggestIntent); 8.13.0 AGENTS.md reads the release gate and CI
   });
 
   test('faf_score, faf_check, faf_doctor, faf_go, faf_formats and faf_auto say slotignored, never N/A', async () => {

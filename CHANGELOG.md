@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`faf_git` is in the Core.** Authoring a project.faf from a repo URL is listed by default, not only with `FAF_TOOLS=all`. It is still the server's only network use (a shallow `git clone` into a temp folder it removes), and its description says so.
 
+### Security
+
+- **`faf_git` reads github.com only.** faf-cli's URL check passes any http(s) host, so a URL planted in a README could point git at this machine, the local network or a cloud metadata address. faf_git now refuses every host but `https://github.com/<owner>/<repo>` before git runs.
+
 ### Changed
 
 - **faf-cli 8.15.0 inside** (floor `^8.15.0`). `faf_init`, `faf_auto` and `faf_git` name the project from its own manifest on every stack (8.14.0), and write its build, test and lint commands from what the repo declares, run with its own tools: `uv run pytest`, `./mvnw test`, `dotnet test` (8.15.0).

@@ -57,6 +57,18 @@ function present(p: string): boolean {
  * The argv for the clone: shallow, quiet, symbolic links as plain files, and
  * `--` so the URL is never read as an option.
  */
+/** True for https://github.com/<owner>/<repo>, with no credentials and no port. */
+export function isGitHubRepoUrl(repoUrl: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(repoUrl);
+  } catch {
+    return false;
+  }
+  return u.protocol === 'https:' && u.hostname === 'github.com' && u.port === ''
+    && u.username === '' && u.password === '' && /^\/[^/]+\/[^/]+/.test(u.pathname);
+}
+
 export function cloneArgs(repoUrl: string, dir: string): string[] {
   return ['-c', 'core.symlinks=false', 'clone', '--depth', '1', '--quiet', '--', repoUrl, dir];
 }
@@ -74,6 +86,13 @@ export async function gitContextCommand(url: string, outputDir?: string): Promis
     repoUrl = normalizeGitUrl(url);
   } catch (error) {
     return { success: false, message: `${oneLine(error)} Expected owner/repo or https://github.com/owner/repo.` };
+  }
+
+  // GitHub only, as the schema and PRIVACY.md say. faf-cli's normalizeGitUrl
+  // passes any http(s) host, so a URL planted in a README could point git at
+  // this machine, the local network or a cloud metadata address.
+  if (!isGitHubRepoUrl(repoUrl)) {
+    return { success: false, message: `faf_git reads repositories on github.com only, so it fetched nothing. Expected owner/repo or https://github.com/owner/repo.` };
   }
 
   // A new file only. One already there is the user's: refused before anything

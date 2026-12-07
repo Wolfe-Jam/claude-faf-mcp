@@ -15,7 +15,7 @@ const CORE = [
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench', 'faf_score', 'faf_doctor',
   'faf_sync', 'faf_context', 'faf_trust', 'faf_about', 'faf_etch', 'faf_recall',
   'faf_setup', 'faf_tri_sync',
-  'faf_git', // 7.4.0: the front door joins the Core
+  'faf_git', // the front door joins the Core (owner decision 2026-12-01)
 ];
 
 // listTools() never touches the engine adapter — a stub is enough.
