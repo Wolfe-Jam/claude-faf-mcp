@@ -1,35 +1,122 @@
 <!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude — persistent project context, Core 14 tools (30 with FAF_TOOLS=all) -->
 <!-- faf: doc=readme | canonical=project.faf | score=100 | family=FAF -->
 
-# claude-faf-mcp
+<div align="center">
 
-[![npm version](https://img.shields.io/npm/v/claude-faf-mcp?color=00CCFF)](https://www.npmjs.com/package/claude-faf-mcp)
-[![Smithery](https://img.shields.io/badge/Smithery-listed-00CCFF)](https://smithery.ai/servers/wolfe-jam/claude-faf-mcp)
-[![FAF ✪ 100%](https://img.shields.io/badge/FAF-%E2%9C%AA%20100%25-000000?labelColor=FF6B35)](https://faf.one)
-[![IANA: vnd.faf+yaml](https://img.shields.io/badge/IANA-vnd.faf%2Byaml-008B8B)](https://www.iana.org/assignments/media-types/application/vnd.faf+yaml)[![IANA: vnd.fafm+yaml](https://img.shields.io/badge/IANA-vnd.fafm%2Byaml-008B8B)](https://www.iana.org/assignments/media-types/application/vnd.fafm+yaml)
-[![DOI: Context paper](https://img.shields.io/badge/DOI-Context%20paper-FF6B35)](https://doi.org/10.5281/zenodo.18251362)[![DOI: Memory paper](https://img.shields.io/badge/DOI-Memory%20paper-FF6B35)](https://doi.org/10.5281/zenodo.20348942)
+<h1>
+<img src="https://www.faf.one/orange-smiley.svg" alt="FAF" width="72" /><br>
+claude-faf-mcp
+</h1>
 
-**Home:** [faf.one/mcp](https://faf.one/mcp)
-**Site:** [claude.faf.one](https://claude.faf.one)
+**FAF defines. AGENTS.md instructs. AI codes.**
+
+[![npm](https://img.shields.io/npm/v/claude-faf-mcp?color=CB3837)](https://www.npmjs.com/package/claude-faf-mcp)
+[![MCP Registry: one.faf/claude-faf-mcp](https://img.shields.io/badge/MCP_Registry-one.faf%2Fclaude--faf--mcp-blueviolet)](https://registry.modelcontextprotocol.io/v0.1/servers?search=one.faf%2Fclaude-faf-mcp)
+[![IANA vnd.faf+yaml](https://img.shields.io/badge/IANA-vnd.faf%2Byaml-008B8B)](https://www.iana.org/assignments/media-types/application/vnd.faf+yaml)
+
+The FAF MCP server for Claude. Claude reads your repo, writes `project.faf`, and asks you only what the repo can't say.
+
+![Claude Code with claude-faf-mcp: one prompt, the faf tools create project.faf at 35%, then Claude offers the goal from README.md and the user ticks it](https://raw.githubusercontent.com/Wolfe-Jam/claude-faf-mcp/main/demos/claude-faf-mcp.gif)
+
+<sub>A real run in Claude Code at 3× speed: one prompt, the faf tools write <code>project.faf</code> (35%), then Claude offers the goal from README.md and the user ticks it (<a href="./demos/claude-faf-mcp.tape">tape</a>, recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>).</sub>
+
+</div>
+
+```bash
+claude mcp add faf -- npx -y claude-faf-mcp
+```
+
+Then ask Claude: *"Set up this project with the faf tools."* On Claude Desktop: the [one-click `.mcpb`](#claude-desktop--one-click) · every route in [Quick Start](#quick-start).
+
+- **From your real repo:** language, framework, type and stack come from your files, scored by faf-cli.
+- **You confirm the rest:** the goal and six W's are offered with their source (README.md, package.json), and only what you confirm is written.
+- **One file, every agent:** `faf_sync` writes CLAUDE.md from `project.faf`, importing AGENTS.md when the repo has one.
+
+⭐ [Star faf-cli on GitHub](https://github.com/Wolfe-Jam/faf-cli), the CLI this server is built on, if it saves you re-explaining your project to Claude.
+
+---
+
+## How it works
+
+| Step | Tool | You get |
+|------|------|---------|
+| **1. Detect** | `faf_auto` | `project.faf` from your repo, scored |
+| **2. Confirm** | `faf_go` | each suggestion with its source; only what you confirm is written |
+| **3. Write** | `faf_sync` · `faf_tri_sync` | CLAUDE.md (importing AGENTS.md when there is one) · Claude Code's MEMORY.md |
+
+```
+You → 3 answers → project.faf → AI reads it → every session → forever
+
+project.faf  ──→  CLAUDE.md     (faf_sync)
+project.faf  ──→  MEMORY.md     (faf_tri_sync 🐘)
+```
+
+Language, framework, package manager, build tools — faf-cli detects them from your existing files. The human context is the part only you can give.
+
+---
+
+## Quick Start
+
+Needs Node 22 or later.
+
+### Claude Desktop — one click
+
+[**⬇ Download `claude-faf-mcp-7.3.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb)
+
+Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 14 tools.
+
+### Claude Desktop — config
+
+Add to `claude_desktop_config.json`, then restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "faf": { "command": "npx", "args": ["-y", "claude-faf-mcp"] }
+  }
+}
+```
+
+After `npm install -g claude-faf-mcp` you can use the installed bin instead: `{ "command": "claude-faf-mcp" }`. With Bun on Claude Desktop's PATH, `{ "command": "bunx", "args": ["claude-faf-mcp"] }` works too.
+
+### Claude Code
+
+```bash
+claude mcp add faf -- npx -y claude-faf-mcp
+```
+
+### Pinning
+
+The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@6"]`. The `.mcpb` runs the version it was built from.
+
+### Then
+
+Run the `faf` command — Claude scores your project, fills what the repo can, asks you what only you can answer, verifies and syncs.
+
+Or tell Claude your 3Ws: *"I'm building [what] for [who] because [why]"*
+
+### faf-cli — any terminal
+
+```bash
+npx faf-cli auto
+```
+
+Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm →](https://www.npmjs.com/package/faf-cli)**
+
+---
+
+## About this server
 
 **Persistent Project Context with Memory, looped for you.** One-click setup. 🐘 Nelly Never Forgets.
 
-[![MCP Registry: one.faf/claude-faf-mcp](https://img.shields.io/badge/MCP_Registry-one.faf%2Fclaude--faf--mcp-blueviolet)](https://registry.modelcontextprotocol.io/v0.1/servers?search=one.faf%2Fclaude-faf-mcp)
-[![CI](https://github.com/Wolfe-Jam/claude-faf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfe-Jam/claude-faf-mcp/actions/workflows/ci.yml)
-[![NPM Downloads](https://img.shields.io/npm/dt/claude-faf-mcp?label=downloads&color=00CCFF)](https://www.npmjs.com/package/claude-faf-mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Chat to FAFA live](https://img.shields.io/badge/Chat_to_FAFA_live-008B8B?style=flat&labelColor=000)](https://faf-voice.vercel.app/agent)
-[![Business card · Get yours →](https://wolfe-jam.github.io/agent-business-card/badge.svg)](https://wolfe-jam.github.io/agent-business-card/?repo=Wolfe-Jam/claude-faf-mcp)
-
-**FAF defines. MD instructs. AI codes.**
-
-⭐ [Star faf-cli on GitHub](https://github.com/Wolfe-Jam/faf-cli), the CLI this server is built on: bookmarks it for you, helps other devs find it too.
+**Home:** [faf.one/mcp](https://faf.one/mcp)
+**Site:** [claude.faf.one](https://claude.faf.one)
 
 **v0.2-conformant reader** of the [FAF Context Ingestion Contract](https://github.com/Wolfe-Jam/faf/blob/main/CONTEXT-INGESTION.md).
 
 > 🐘 **tri-sync** | `.faf` → `MEMORY.md` (`faf_tri_sync`), alongside `.faf` → `CLAUDE.md` (`faf_sync`).
 
-> ⚡ **The `faf` prompt** — pick it from your host's prompt list (Claude Code shows it as `/mcp__<server name>__faf`). It scores your project, fills what the repo can, asks you only what only you can answer, verifies, and syncs.
+> ⚡ **The `faf` command** — pick it from your host's list (Claude Code shows it as `/mcp__<server name>__faf`). It scores your project, fills what the repo can, asks you only what only you can answer, verifies, and syncs.
 
 > **7.0.0 is a major release — scores can move.** claude-faf-mcp now scores with faf-cli 8's always-33 engine. A `.faf` without the 12 enterprise `slotignored` markers counts them as empty (21 filled = 64%): run `faf_auto` and it writes the markers. The npx config and the SessionStart hook are not pinned to a version, so an install that runs `npx -y claude-faf-mcp` moves to 7.x on its next start. Every change is in the [CHANGELOG](./CHANGELOG.md).
 
@@ -38,6 +125,18 @@
 **Composes faf-cli** (the version is pinned in package.json). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
 
 Core 14 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`application/vnd.faf+yaml` · `application/vnd.fafm+yaml`).
+
+[![npm version](https://img.shields.io/npm/v/claude-faf-mcp?color=00CCFF)](https://www.npmjs.com/package/claude-faf-mcp)
+[![Smithery](https://img.shields.io/badge/Smithery-listed-00CCFF)](https://smithery.ai/servers/wolfe-jam/claude-faf-mcp)
+[![FAF ✪ 100%](https://img.shields.io/badge/FAF-%E2%9C%AA%20100%25-000000?labelColor=FF6B35)](https://faf.one)
+[![IANA: vnd.faf+yaml](https://img.shields.io/badge/IANA-vnd.faf%2Byaml-008B8B)](https://www.iana.org/assignments/media-types/application/vnd.faf+yaml)[![IANA: vnd.fafm+yaml](https://img.shields.io/badge/IANA-vnd.fafm%2Byaml-008B8B)](https://www.iana.org/assignments/media-types/application/vnd.fafm+yaml)
+[![DOI: Context paper](https://img.shields.io/badge/DOI-Context%20paper-FF6B35)](https://doi.org/10.5281/zenodo.18251362)[![DOI: Memory paper](https://img.shields.io/badge/DOI-Memory%20paper-FF6B35)](https://doi.org/10.5281/zenodo.20348942)
+[![MCP Registry: one.faf/claude-faf-mcp](https://img.shields.io/badge/MCP_Registry-one.faf%2Fclaude--faf--mcp-blueviolet)](https://registry.modelcontextprotocol.io/v0.1/servers?search=one.faf%2Fclaude-faf-mcp)
+[![CI](https://github.com/Wolfe-Jam/claude-faf-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Wolfe-Jam/claude-faf-mcp/actions/workflows/ci.yml)
+[![NPM Downloads](https://img.shields.io/npm/dt/claude-faf-mcp?label=downloads&color=00CCFF)](https://www.npmjs.com/package/claude-faf-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Chat to FAFA live](https://img.shields.io/badge/Chat_to_FAFA_live-008B8B?style=flat&labelColor=000)](https://faf-voice.vercel.app/agent)
+[![Business card · Get yours →](https://wolfe-jam.github.io/agent-business-card/badge.svg)](https://wolfe-jam.github.io/agent-business-card/?repo=Wolfe-Jam/claude-faf-mcp)
 
 ---
 
@@ -143,69 +242,6 @@ Claude builds your `project.faf` from this. Every session after, AI starts smart
 ```
 
 3Ws initiates the project with AI. 6Ws optimizes AI to 100%. Same YAML, same file. **[More examples → faf.one/ideas](https://faf.one/ideas)**
-
----
-
-## Quick Start
-
-Needs Node 22 or later.
-
-### Claude Desktop — one click
-
-[**⬇ Download `claude-faf-mcp-7.3.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb)
-
-Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 14 tools.
-
-### Claude Desktop — config
-
-Add to `claude_desktop_config.json`, then restart Claude Desktop:
-
-```json
-{
-  "mcpServers": {
-    "faf": { "command": "npx", "args": ["-y", "claude-faf-mcp"] }
-  }
-}
-```
-
-After `npm install -g claude-faf-mcp` you can use the installed bin instead: `{ "command": "claude-faf-mcp" }`. With Bun on Claude Desktop's PATH, `{ "command": "bunx", "args": ["claude-faf-mcp"] }` works too.
-
-### Claude Code
-
-```bash
-claude mcp add faf -- npx -y claude-faf-mcp
-```
-
-### Pinning
-
-The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@6"]`. The `.mcpb` runs the version it was built from.
-
-### Then
-
-Run the `faf` prompt — Claude scores your project, fills what the repo can, asks you what only you can answer, verifies and syncs.
-
-Or tell Claude your 3Ws: *"I'm building [what] for [who] because [why]"*
-
-### faf-cli — any terminal
-
-```bash
-npx faf-cli auto
-```
-
-Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm →](https://www.npmjs.com/package/faf-cli)**
-
----
-
-## How It Works
-
-```
-You → 3 answers → project.faf → AI reads it → every session → forever
-
-project.faf  ──→  CLAUDE.md     (faf_sync)
-project.faf  ──→  MEMORY.md     (faf_tri_sync 🐘)
-```
-
-Language, framework, package manager, build tools — faf-cli detects them from your existing files. The human context is the part only you can give.
 
 ---
 

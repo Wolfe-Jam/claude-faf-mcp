@@ -477,7 +477,9 @@ describe('#35 / #69 — Core 14, prompts without a slash, every named tool liste
     const prompts = new FafPromptHandler();
     const promptText = prompts.listPrompts().prompts.map((p) => prompts.getPrompt(p.name).messages[0].content.text).join('\n');
     const readme = read(path.join(ROOT, 'README.md'));
-    const onboarding = readme.slice(readme.indexOf('## Quick Start'), readme.indexOf('## Scoring'));
+    // The onboarding: the first screen, How it works and Quick Start, above About
+    const onboarding = readme.slice(0, readme.indexOf('## About this server'));
+    expect(onboarding).toContain('## Quick Start');
     const manifest = JSON.parse(read(path.join(ROOT, 'manifest.json')));
     const named = new Set([
       ...(promptText.match(/\bfaf_[a-z_]+\b/g) ?? []),
