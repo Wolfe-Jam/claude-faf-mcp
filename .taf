@@ -1,7 +1,7 @@
 format_version: 1.0.0
 project: claude-faf-mcp
 created: 2025-10-28T00:38:12.472Z
-last_updated: 2026-12-06T18:55:30.758Z
+last_updated: 2026-12-07T14:33:23.900Z
 faf_associated: true
 faf_location: .faf
 faf_score: 100
@@ -1786,6 +1786,14 @@ test_history:
       skipped: 1
     trigger: github-actions
   - timestamp: 2026-12-06T18:55:30.570Z
+    result: PASSED
+    tests:
+      total: 560
+      passed: 559
+      failed: 0
+      skipped: 1
+    trigger: github-actions
+  - timestamp: 2026-12-07T14:33:23.895Z
     result: PASSED
     tests:
       total: 560
