@@ -7,8 +7,8 @@ A core set is listed by default. Set `FAF_TOOLS=all` in the server's environment
 Most tools take an optional `path`: the project folder, or a file inside it. Without it, the tool uses the active project (see [`faf_context`](#faf_context-active-project)).
 
 - [The usual order](#the-usual-order)
-- [Core tools](#core-tools): `faf_about` · `faf_init` · `faf_auto` · `faf_score` · `faf_go` · `faf_doctor` · `faf_trust` · `faf_bench` · `faf_sync` · `faf_tri_sync` · `faf_setup` · `faf_context` · `faf_etch` · `faf_recall`
-- [With FAF_TOOLS=all](#with-faf_toolsall): `faf` · `faf_status` · `faf_formats` · `faf_check` · `faf_readme` · `faf_human_add` · `faf_quick` · `faf_git` · `faf_dna` · `faf_agents` · `faf_cursor` · `faf_gemini` · `faf_conductor` · `faf_read` · `faf_list` · `faf_debug`
+- [Core tools](#core-tools): `faf_about` · `faf_init` · `faf_auto` · `faf_git` · `faf_score` · `faf_go` · `faf_doctor` · `faf_trust` · `faf_bench` · `faf_sync` · `faf_tri_sync` · `faf_setup` · `faf_context` · `faf_etch` · `faf_recall`
+- [With FAF_TOOLS=all](#with-faf_toolsall): `faf` · `faf_status` · `faf_formats` · `faf_check` · `faf_readme` · `faf_human_add` · `faf_quick` · `faf_dna` · `faf_agents` · `faf_cursor` · `faf_gemini` · `faf_conductor` · `faf_read` · `faf_list` · `faf_debug`
 
 ## The usual order
 
@@ -80,6 +80,21 @@ Created CLAUDE.md
 …
 4 of the goal and six W's are empty: faf_go asks for them.
 Next: faf_score (details: true) | faf_go
+```
+
+### `faf_git`: Author from a Git Repo
+
+Writes a `project.faf` for a public repo from its URL. It uses the network: a shallow `git clone` into a temp folder, removed afterwards. The goal and six W's stay empty; suggestions from the repo come back for the user to confirm.
+
+```json
+{ "name": "faf_git", "arguments": { "path": "~/git-demo", "url": "https://github.com/Wolfe-Jam/faf" } }
+```
+
+```text
+Wrote ~/git-demo/project.faf for https://github.com/Wolfe-Jam/faf.git — faf-cli scores it 22% (RED). The goal and six W's are empty: 4 suggestions wait in the repo, for the user to confirm with faf_go answers:
+  project.goal: Portable, shareable AI-Context for any AI, …  (README.md § first paragraph)
+  human_context.what: .faf (Foundational AI-context Format) - Official format specification  (package.json description)
+  …
 ```
 
 ### `faf_score`: Score .faf
@@ -440,21 +455,6 @@ Score: 25/100 (3/12 slots populated) — RED
 Birth DNA: 25% (.faf-dna)
 
 Created: ~/quick-demo/project.faf
-```
-
-### `faf_git`: Author from a Git Repo
-
-Writes a `project.faf` for a public repo from its URL. It uses the network: a shallow `git clone` into a temp folder, removed afterwards. The goal and six W's stay empty; suggestions from the repo come back for the user to confirm.
-
-```json
-{ "name": "faf_git", "arguments": { "path": "~/git-demo", "url": "https://github.com/Wolfe-Jam/faf" } }
-```
-
-```text
-Wrote ~/git-demo/project.faf for https://github.com/Wolfe-Jam/faf.git — faf-cli scores it 22% (RED). The goal and six W's are empty: 4 suggestions wait in the repo, for the user to confirm with faf_go answers:
-  project.goal: Portable, shareable AI-Context for any AI, …  (README.md § first paragraph)
-  human_context.what: .faf (Foundational AI-context Format) - Official format specification  (package.json description)
-  …
 ```
 
 ### `faf_dna`: Project DNA

@@ -15,6 +15,7 @@ const CORE = [
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench', 'faf_score', 'faf_doctor',
   'faf_sync', 'faf_context', 'faf_trust', 'faf_about', 'faf_etch', 'faf_recall',
   'faf_setup', 'faf_tri_sync',
+  'faf_git', // 7.4.0: the front door joins the Core
 ];
 
 // listTools() never touches the engine adapter — a stub is enough.
@@ -26,7 +27,7 @@ describe('Core tier — Glama-facing default surface', () => {
     delete process.env.FAF_EXTENDED;
   });
 
-  test('default tools/list advertises EXACTLY the 14 Core tools', async () => {
+  test('default tools/list advertises EXACTLY the Core tools', async () => {
     const { tools } = await handler().listTools();
     expect(tools.map((t: any) => t.name).sort()).toEqual([...CORE].sort());
   });

@@ -2,7 +2,7 @@
   "name": "claude-faf-mcp",
   "version": "7.3.1",
   "mcpName": "one.faf/claude-faf-mcp",
-  "description": "Persistent project context for Claude. IANA-registered .faf format. Core 14 MCP tools (30 with FAF_TOOLS=all).",
+  "description": "Persistent project context for Claude. IANA-registered .faf format. Core 15 MCP tools (30 with FAF_TOOLS=all).",
   "icon": "./assets/icons/faf-icon-256.png",
   "logo": "./assets/icons/faf-icon-256.png",
   "displayName": ".faf 🐘",
@@ -124,7 +124,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.31.0",
-    "faf-cli": "^8.13.2",
+    "faf-cli": "^8.15.0",
     "yaml": "^2.4.1",
     "zod": "^4.6.7"
   },

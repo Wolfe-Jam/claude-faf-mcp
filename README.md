@@ -1,4 +1,4 @@
-<!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude — persistent project context, Core 14 tools (30 with FAF_TOOLS=all) -->
+<!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude — persistent project context, Core 15 tools (30 with FAF_TOOLS=all) -->
 <!-- faf: doc=readme | canonical=project.faf | score=100 | family=FAF -->
 
 <div align="center">
@@ -63,7 +63,7 @@ Needs Node 22 or later.
 
 [**⬇ Download `claude-faf-mcp-7.3.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb)
 
-Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 14 tools.
+Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 15 tools.
 
 ### Claude Desktop — config
 
@@ -124,7 +124,7 @@ Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm �
 
 **Composes faf-cli** (the version is pinned in package.json). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
 
-Core 14 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`application/vnd.faf+yaml` · `application/vnd.fafm+yaml`).
+Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`application/vnd.faf+yaml` · `application/vnd.fafm+yaml`).
 
 [![npm version](https://img.shields.io/npm/v/claude-faf-mcp?color=00CCFF)](https://www.npmjs.com/package/claude-faf-mcp)
 [![Smithery](https://img.shields.io/badge/Smithery-listed-00CCFF)](https://smithery.ai/servers/wolfe-jam/claude-faf-mcp)
@@ -199,7 +199,7 @@ AGENTS.md carries the release gate and CI, CLAUDE.md imports AGENTS.md, and ever
   - or **yours**, for the 6Ws.
 - **Tools that tell the truth.**
   - Every title, hint and schema matches what the tool does, and bad arguments are refused before anything runs.
-  - Core 14: `faf_setup` and `faf_tri_sync` join the default list.
+  - `faf_setup` and `faf_tri_sync` join the Core, the default list.
 - **Safe with any repo.**
   - A cloned repo's symlinks never reach your AI's context.
   - `faf_go` answers can't pollute objects.
@@ -289,11 +289,11 @@ At 55%, AI guesses half the time. At 100%, AI knows your project. The score is f
 
 ---
 
-## MCP Tools — Core 14, 30 with `FAF_TOOLS=all`
+## MCP Tools — Core 15, 30 with `FAF_TOOLS=all`
 
 Every tool with a real call and its output: [TOOLS.md](TOOLS.md).
 
-By default claude-faf-mcp lists the Core 14 — the lifecycle tools you reach for. Set `FAF_TOOLS=all` to list the Extended tools too; every tool is callable by name either way. Retired in 6.0.0: `faf_clear`, `faf_friday`, `faf_guide` and `faf_write` (a call by name returns one line naming what to use instead), the AGENTS.md / .cursorrules / GEMINI.md / conductor imports into project.faf, and `faf_check` protect/unlock.
+By default claude-faf-mcp lists the Core 15 — the lifecycle tools you reach for. Set `FAF_TOOLS=all` to list the Extended tools too; every tool is callable by name either way. Retired in 6.0.0: `faf_clear`, `faf_friday`, `faf_guide` and `faf_write` (a call by name returns one line naming what to use instead), the AGENTS.md / .cursorrules / GEMINI.md / conductor imports into project.faf, and `faf_check` protect/unlock.
 
 Every tool runs on the faf-cli this package depends on. Nothing is run from your PATH.
 
@@ -302,6 +302,7 @@ Every tool runs on the faf-cli this package depends on. Nothing is run from your
 |------|---------|
 | `faf_init` | Create project.faf for a folder (faf-cli detects the stack) |
 | `faf_auto` | Fill project.faf from the repo's own files, then CLAUDE.md |
+| `faf_git` | Author a project.faf from a repo URL (clones it with git — uses the network); the goal and 6Ws stay empty, and the repo's suggestions are returned |
 | `faf_go` | The goal and the 6Ws: suggestions from the repo, with their source, for you to confirm |
 | `faf_score` | AI-readiness score (0-100%), from faf-cli |
 | `faf_bench` | Benchmark AI grounding — cold vs with the .faf, graded mechanically, with a receipt |
@@ -323,7 +324,6 @@ Every tool runs on the faf-cli this package depends on. Nothing is run from your
 | `faf_readme` | Suggest the goal and 6Ws from README, package.json and Cargo.toml, each with its source; writes nothing |
 | `faf_human_add` | Set one 6W slot in project.faf to text you confirmed |
 | `faf_formats` | The formats faf-cli finds in the folder, and what faf_auto would write (dry run) |
-| `faf_git` | Author a project.faf from a repo URL (clones it with git — uses the network); the goal and 6Ws stay empty, and the repo's suggestions are returned |
 | `faf_check` | faf-cli's validateFaf and the state of every slot |
 | `faf_dna` | The project's .faf-dna lineage (reads only) |
 | `faf_status` | Whether the project has a .faf, with its first lines |

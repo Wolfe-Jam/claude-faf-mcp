@@ -211,7 +211,7 @@ metadata:
   privacy: Runs locally. No telemetry, no analytics, nothing sent to FAF. The one network use is faf_git, which clones a repo you name with git. https://github.com/Wolfe-Jam/claude-faf-mcp/blob/main/PRIVACY.md
   tool_tiers:
     status: live
-    default: "Core 14: the tools/list a host sees without FAF_TOOLS"
+    default: "Core 15: the tools/list a host sees without FAF_TOOLS"
     core:
       - faf_about
       - faf_score
@@ -224,6 +224,7 @@ metadata:
       - faf_auto
       - faf_bench
       - faf_doctor
+      - faf_git
       - faf_tri_sync
       - faf_etch
       - faf_recall

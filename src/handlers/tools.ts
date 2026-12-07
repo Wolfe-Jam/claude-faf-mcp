@@ -25,7 +25,7 @@ import { notWritten, oneLine } from '../utils/write-outcome.js';
 import { yamlFixHint, yamlErrorAt, NO_KEYS_FIX } from '../faf-core/fix-once/yaml.js';
 
 /**
- * The Core tier — the 14 distinct, well-described tools advertised by default.
+ * The Core tier — the distinct, well-described tools advertised by default.
  * Everything else is Extended: still callable by name (the dispatch in callTool
  * is unchanged), but advertised only when FAF_TOOLS=all. Glama (and any client)
  * runs the server and scores the default tools/list, so a tight, non-overlapping
@@ -38,12 +38,16 @@ import { yamlFixHint, yamlErrorAt, NO_KEYS_FIX } from '../faf-core/fix-once/yaml
  * 6.0.0 (owner decision Q3): faf_setup and faf_tri_sync join the Core, so the
  * faf prompt's steps (faf_sync, faf_tri_sync, faf_setup), the README
  * onboarding and the .mcpb manifest name only tools a default install lists.
+ *
+ * 7.4.0 (owner decision, 2026-12-01): faf_git joins the Core. Authoring a
+ * project.faf from any repo URL is the front door, not an extra. It is the
+ * only Core tool that uses the network, and its description says so.
  */
 const CORE_TOOLS = new Set<string>([
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench',
   'faf_score', 'faf_doctor', 'faf_sync', 'faf_context',
   'faf_trust', 'faf_about', 'faf_etch', 'faf_recall',
-  'faf_setup', 'faf_tri_sync',
+  'faf_setup', 'faf_tri_sync', 'faf_git',
 ]);
 
 /** The default tools/list, by name — what a host without FAF_TOOLS=all sees. */
