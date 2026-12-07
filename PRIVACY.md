@@ -15,7 +15,7 @@ claude-faf-mcp runs on your machine and sends nothing to FAF. Its one network us
 
 ## What FAF Does NOT Do
 
-- **No network requests, except one you ask for** — `faf_git` runs `git clone --depth 1` of the repository URL you give (github.com for `owner/repo`) into a temporary folder, reads it on your machine, and removes the folder. git connects to that host with your own git configuration; claude-faf-mcp adds no token. Nothing is sent to FAF.
+- **No network requests, except one you ask for** — `faf_git` runs `git clone --depth 1` of the github.com repository you give (`owner/repo` or `https://github.com/owner/repo`; other hosts are refused) into a temporary folder, reads it on your machine, and removes the folder. git connects to that host with your own git configuration; claude-faf-mcp adds no token. Nothing is sent to FAF.
 - **No analytics or telemetry** — we don't track usage
 - **No data collection** — nothing is sent to FAF
 - **No user accounts** — no authentication, no sign-up

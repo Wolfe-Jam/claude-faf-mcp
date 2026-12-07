@@ -371,7 +371,7 @@ describe('WJTTC 5.23 round 3 — safety guards and truthful output', () => {
       if (prev === undefined) {delete process.env.FAF_TOOLS;} else {process.env.FAF_TOOLS = prev;}
     }
     const git = tools.find((t) => t.name === 'faf_git')!;
-    expect(git.description!.startsWith('Author a project.faf for a repository by URL. Uses the network:')).toBe(true);
+    expect(git.description!.startsWith('Author a project.faf for a github.com repository by URL. Uses the network:')).toBe(true);
     expect(git.annotations?.openWorldHint).toBe(true);
     expect(JSON.stringify(git.inputSchema)).not.toMatch(/generat/i);
 

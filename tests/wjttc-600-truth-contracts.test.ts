@@ -1,5 +1,5 @@
 /**
- * 🏁 WJTTC 6.0.0 — W3: one score, faf-cli's renders, true tool contracts, Core 14
+ * 🏁 WJTTC 6.0.0 — W3: one score, faf-cli's renders, true tool contracts, the Core
  *
  * Audit findings (AUDIT-claude-faf-mcp-6.0.md):
  *   #31 #65      one scorer: faf_go, faf_doctor and the heartbeat report scoreFafYaml;
@@ -11,7 +11,7 @@
  *   #24          faf_check = validateFaf + the scorer's slot states
  *   #33          the exports are faf-cli's renders
  *   #34          no `faf` on PATH is ever run; the resources and faf_debug use the bundled faf-cli
- *   #35 #69      Core 14; prompts faf / faf-bench; every named tool is listed
+ *   #35 #69      the Core; prompts faf / faf-bench; every named tool is listed
  *   #49 #50      descriptions and annotations say what the handlers do
  *   #51 #67 #68  arguments checked against the schema; failures are isError;
  *                -32602 / -32002; no file:// resource; no listChanged
@@ -37,9 +37,10 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 type R = { isError?: boolean; content: Array<{ type: string; text?: string }>; structuredContent?: any; _meta?: any; metadata?: any };
 
 const ROOT = path.join(import.meta.dir, '..');
-const CORE_14 = [
+const CORE = [
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench', 'faf_score', 'faf_doctor', 'faf_sync',
   'faf_context', 'faf_trust', 'faf_about', 'faf_etch', 'faf_recall', 'faf_setup', 'faf_tri_sync',
+  'faf_git', // the front door joins the Core (owner decision 2026-12-01)
 ];
 
 const tmpRoots: string[] = [];
@@ -466,10 +467,10 @@ describe('#34 — no `faf` on PATH is ever run; the resources and faf_debug use 
 });
 
 // ─────────────────────────────────────────────────────── #35 #69
-describe('#35 / #69 — Core 14, prompts without a slash, every named tool listed', () => {
-  test('the default tools/list is the Core 14', async () => {
+describe('#35 / #69 — the Core, prompts without a slash, every named tool listed', () => {
+  test('the default tools/list is the Core', async () => {
     const names = (await client.listTools()).tools.map((t) => t.name).sort();
-    expect(names).toEqual([...CORE_14].sort());
+    expect(names).toEqual([...CORE].sort());
   });
 
   test('every tool named in the prompts, the README onboarding and the manifest is in the default tools/list', async () => {
@@ -489,7 +490,7 @@ describe('#35 / #69 — Core 14, prompts without a slash, every named tool liste
     ]);
     expect(named.size).toBeGreaterThan(5);
     expect([...named].filter((n) => !listed.has(n))).toEqual([]);
-    expect(CORE_14).toContain((manifest.tools as Array<{ name: string }>)[0].name); // led by a Core tool
+    expect(CORE).toContain((manifest.tools as Array<{ name: string }>)[0].name); // led by a Core tool
   });
 
   test('prompts are faf and faf-bench (declared in the manifest too); /faf step 1 is faf_score', async () => {

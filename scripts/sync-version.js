@@ -53,7 +53,7 @@ function write(p, text) {
   changed.push(p);
 }
 
-/** The count phrases every surface uses: "Core 14", "14 Core", "30 with FAF_TOOLS=all". */
+/** The count phrases every surface uses: "Core N", "N Core", "M with FAF_TOOLS=all". */
 function stampCounts(text, core, all) {
   return text
     .replace(/\bCore \d+(?![\d.]\d)/g, `Core ${core}`)

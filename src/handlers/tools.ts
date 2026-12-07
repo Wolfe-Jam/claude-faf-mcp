@@ -25,7 +25,7 @@ import { notWritten, oneLine } from '../utils/write-outcome.js';
 import { yamlFixHint, yamlErrorAt, NO_KEYS_FIX } from '../faf-core/fix-once/yaml.js';
 
 /**
- * The Core tier — the 14 distinct, well-described tools advertised by default.
+ * The Core tier — the distinct, well-described tools advertised by default.
  * Everything else is Extended: still callable by name (the dispatch in callTool
  * is unchanged), but advertised only when FAF_TOOLS=all. Glama (and any client)
  * runs the server and scores the default tools/list, so a tight, non-overlapping
@@ -38,12 +38,16 @@ import { yamlFixHint, yamlErrorAt, NO_KEYS_FIX } from '../faf-core/fix-once/yaml
  * 6.0.0 (owner decision Q3): faf_setup and faf_tri_sync join the Core, so the
  * faf prompt's steps (faf_sync, faf_tri_sync, faf_setup), the README
  * onboarding and the .mcpb manifest name only tools a default install lists.
+ *
+ * Owner decision, 2026-12-01: faf_git joins the Core. Authoring a
+ * project.faf from any repo URL is the front door, not an extra. It is the
+ * only Core tool that uses the network, and its description says so.
  */
 const CORE_TOOLS = new Set<string>([
   'faf_init', 'faf_auto', 'faf_go', 'faf_bench',
   'faf_score', 'faf_doctor', 'faf_sync', 'faf_context',
   'faf_trust', 'faf_about', 'faf_etch', 'faf_recall',
-  'faf_setup', 'faf_tri_sync',
+  'faf_setup', 'faf_tri_sync', 'faf_git',
 ]);
 
 /** The default tools/list, by name — what a host without FAF_TOOLS=all sees. */
@@ -1016,7 +1020,7 @@ function toolList(): Tool[] {
     {
       name: 'faf_git',
       ...hints('Author from a Git Repo', { readOnly: false, idempotent: false, openWorld: true }),
-      description: 'Author a project.faf for a repository by URL. Uses the network: faf clones the repo with git (a shallow `git clone`, into a temp folder it removes afterwards), runs faf-cli\'s detection on it and reports faf-cli\'s score. With path, writes <path>/project.faf only when that folder has none (faf_auto writes each fact from repo into an existing one); without path, writes nothing and returns the .faf.',
+      description: 'Author a project.faf for a github.com repository by URL. Uses the network: faf clones the repo with git (a shallow `git clone`, into a temp folder it removes afterwards), runs faf-cli\'s detection on it and reports faf-cli\'s score. With path, writes <path>/project.faf only when that folder has none (faf_auto writes each fact from repo into an existing one); without path, writes nothing and returns the .faf.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -2186,7 +2190,7 @@ claude-faf-mcp ${VERSION} · faf-cli ${bundledFafCliVersion() ?? '(not found)'} 
 Core ${CORE_TOOL_NAMES.length} tools by default; FAF_TOOLS=all lists the rest.
 
 HOW IT WORKS
-1. faf_auto creates project.faf from your repo's own files (or fills the one you have).
+1. faf_auto creates project.faf from your repo's own files (or fills the one you have); faf_git authors one from a github.com repo URL.
 2. faf_go asks for the goal and the 6Ws — the part only you can give.
 3. faf_score reports faf-cli's score; faf_trust returns a receipt for it.
 4. faf_sync writes CLAUDE.md's faf-managed block; faf_tri_sync writes the one in MEMORY.md.`;

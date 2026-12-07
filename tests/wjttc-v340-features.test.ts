@@ -32,7 +32,7 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'bun:test';
 // This suite verifies the FULL tool contract; the Core-tier default surface
-// (12 tools, Extended opt-in) is covered separately by tests/core-tier.test.ts.
+// (the Core, Extended opt-in) is covered separately by tests/core-tier.test.ts.
 process.env.FAF_TOOLS = 'all';
 import { FafToolHandler } from '../src/handlers/tools';
 import { FafEngineAdapter } from '../src/handlers/engine-adapter';

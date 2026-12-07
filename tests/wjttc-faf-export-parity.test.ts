@@ -78,7 +78,7 @@ afterAll(async () => {
   for (const r of roots) {fs.rmSync(r, { recursive: true, force: true });}
 });
 
-describe('claude-faf-mcp writes what faf export / faf sync write (faf-cli 8.13.2)', () => {
+describe('claude-faf-mcp writes what faf export / faf sync write (faf-cli 8.15.0)', () => {
   const cases = [
     ['project.faf', 'dir', true], ['.faf', 'dir', true], ['project.faf', 'pkg', true],
     ['project.faf', 'dir', false], ['.faf', 'dir', false], ['project.faf', 'pkg', false],
