@@ -1854,7 +1854,8 @@ export class FafToolHandler {
       // Smart path resolution ("my-app", "~/Projects/my-app", "/full/path"); a
       // relative path ('.', '..', './x') is relative to the active project.
       const userInput: string | undefined = args.path || undefined;
-      const resolution = resolveProjectPath(userInput, undefined, this.engineAdapter.getWorkingDirectory());
+      const sessionBefore = this.engineAdapter.getWorkingDirectory();
+      const resolution = resolveProjectPath(userInput, undefined, sessionBefore);
 
       // The shared resolver: confined, home and '/' refused before anything is
       // written or the session moves. faf_init may create the folder.
@@ -1889,12 +1890,26 @@ export class FafToolHandler {
         };
       }
 
+      // A new project.faf goes only in a project's root folder: faf-cli's own
+      // rule for `faf init` (projectRootProblem, 8.16). Checked before the
+      // folder is created, so a refusal changes nothing. A new folder outside
+      // a git repo is a root; a subfolder of a repo without its own manifest
+      // is not. (A file that is already there is the user's: force replaces it.)
+      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, FafDNAManager, projectRootProblem } = await fafCli;
+      if (!existing) {
+        const problem = projectRootProblem(targetDir);
+        if (problem !== null) {
+          // resolveDir moved the session to this folder; a refusal leaves it where it was.
+          this.engineAdapter.setWorkingDirectory(sessionBefore);
+          return this.refused({ message: `faf_init: ${problem} Nothing was changed; the active project is still ${sessionBefore}.` });
+        }
+      }
+
       // The folder faf_init was asked to create (an explicit writer call).
       if (!present(targetDir)) {
         fs.mkdirSync(targetDir, { recursive: true });
       }
 
-      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, FafDNAManager } = await fafCli;
       let backup = null as string | null; // set in a callback: keep the declared type, not the narrowed null
       writeFaf(fafPath, assembleFreshFaf(targetDir), {
         replace: force,
