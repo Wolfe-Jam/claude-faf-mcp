@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **faf-cli 8.15.0 inside** (floor `^8.15.0`). `faf_init`, `faf_auto` and `faf_git` name the project from its own manifest on every stack (8.14.0), and write its build, test and lint commands from what the repo declares, run with its own tools: `uv run pytest`, `./mvnw test`, `dotnet test` (8.15.0).
+- **`faf_init` follows `faf init`'s folder rule** ([#199](https://github.com/Wolfe-Jam/claude-faf-mcp/issues/199)). A new project.faf goes only in a project's root folder (faf-cli's `projectRootProblem`), checked before any folder is created: a new folder outside a git repo is fine, a subfolder of a repo without its own manifest is refused. Thanks to Tongzhao Liu, whose report surfaced this.
+- **faf-cli 8.17.0 inside** (floor `^8.17.0`). `faf_init`, `faf_auto` and `faf_git` name the project from its own manifest on every stack (8.14.0), and write its build, test and lint commands from what the repo declares, run with its own tools: `uv run pytest`, `./mvnw test`, `dotnet test` (8.15.0). The root rule above is 8.16.0's.
 
 ## [7.3.1] - 2026-12-02 — The Same Bytes Edition
 

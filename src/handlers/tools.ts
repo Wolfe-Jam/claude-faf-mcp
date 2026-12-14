@@ -1889,12 +1889,22 @@ export class FafToolHandler {
         };
       }
 
+      // A new project.faf goes only in a project's root folder: faf-cli's own
+      // rule for `faf init` (projectRootProblem, 8.16). Checked before the
+      // folder is created, so a refusal changes nothing. A new folder outside
+      // a git repo is a root; a subfolder of a repo without its own manifest
+      // is not. (A file that is already there is the user's: force replaces it.)
+      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, FafDNAManager, projectRootProblem } = await fafCli;
+      if (!existing) {
+        const problem = projectRootProblem(targetDir);
+        if (problem !== null) {return this.refused({ message: `faf_init: ${problem} Nothing was changed.` });}
+      }
+
       // The folder faf_init was asked to create (an explicit writer call).
       if (!present(targetDir)) {
         fs.mkdirSync(targetDir, { recursive: true });
       }
 
-      const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, FafDNAManager } = await fafCli;
       let backup = null as string | null; // set in a callback: keep the declared type, not the narrowed null
       writeFaf(fafPath, assembleFreshFaf(targetDir), {
         replace: force,

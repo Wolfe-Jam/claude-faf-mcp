@@ -343,13 +343,13 @@ describe('R2-7 — npm test gives each run its own TMPDIR and fails on anything 
 });
 
 // ─────────────────────────────────────────────────────────────── R2-8
-describe('R2-8 — faf-cli ^8.15.0 (always-33, skills detection, human slots suggested); no reply calls a slotignored slot N/A', () => {
-  test('package.json pins faf-cli ^8.15.0, and the faf-cli installed is 8.15.0 or later', () => {
+describe('R2-8 — faf-cli ^8.17.0 (always-33, skills detection, human slots suggested); no reply calls a slotignored slot N/A', () => {
+  test('package.json pins faf-cli ^8.17.0, and the faf-cli installed is 8.17.0 or later', () => {
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
-    expect(pkg.dependencies['faf-cli']).toBe('^8.15.0');
+    expect(pkg.dependencies['faf-cli']).toBe('^8.17.0');
     const [major, minor, patch] = String(bundledFafCliVersion()).split('.').map((n) => parseInt(n, 10));
     expect(major).toBe(8); // the always-33 engine
-    expect(minor * 1000 + patch).toBeGreaterThanOrEqual(15 * 1000 + 0); // 8.15.0: build, test and lint commands per stack, from what the repo declares
+    expect(minor * 1000 + patch).toBeGreaterThanOrEqual(17 * 1000 + 0); // 8.17.0: projectRootProblem (8.16) for faf_init, and the app type owns the slots
   });
 
   test('faf_score, faf_check, faf_doctor, faf_go, faf_formats and faf_auto say slotignored, never N/A', async () => {
