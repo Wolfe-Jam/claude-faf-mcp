@@ -1854,7 +1854,8 @@ export class FafToolHandler {
       // Smart path resolution ("my-app", "~/Projects/my-app", "/full/path"); a
       // relative path ('.', '..', './x') is relative to the active project.
       const userInput: string | undefined = args.path || undefined;
-      const resolution = resolveProjectPath(userInput, undefined, this.engineAdapter.getWorkingDirectory());
+      const sessionBefore = this.engineAdapter.getWorkingDirectory();
+      const resolution = resolveProjectPath(userInput, undefined, sessionBefore);
 
       // The shared resolver: confined, home and '/' refused before anything is
       // written or the session moves. faf_init may create the folder.
@@ -1897,7 +1898,11 @@ export class FafToolHandler {
       const { assembleFreshFaf, writeFaf, readFafRaw, scoreFafYaml, FafDNAManager, projectRootProblem } = await fafCli;
       if (!existing) {
         const problem = projectRootProblem(targetDir);
-        if (problem !== null) {return this.refused({ message: `faf_init: ${problem} Nothing was changed.` });}
+        if (problem !== null) {
+          // resolveDir moved the session to this folder; a refusal leaves it where it was.
+          this.engineAdapter.setWorkingDirectory(sessionBefore);
+          return this.refused({ message: `faf_init: ${problem} Nothing was changed; the active project is still ${sessionBefore}.` });
+        }
       }
 
       // The folder faf_init was asked to create (an explicit writer call).

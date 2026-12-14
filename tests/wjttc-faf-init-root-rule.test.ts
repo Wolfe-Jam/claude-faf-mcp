@@ -82,6 +82,19 @@ describe('#199 — faf_init: project.faf only in a project root, as faf init', (
     expect(fs.existsSync(path.join(repo, 'src'))).toBe(false);
   });
 
+  test('a refused faf_init leaves the session project where it was', async () => {
+    const adapter = new FafEngineAdapter();
+    adapter.setWorkingDirectory(work);
+    const h = new FafToolHandler(adapter);
+    const repo = path.join(work, 'repo-session');
+    fs.mkdirSync(path.join(repo, 'src', 'lib'), { recursive: true });
+    execFileSync('git', ['init', '-q', repo]);
+    fs.writeFileSync(path.join(repo, 'package.json'), '{"name":"acme-session","version":"1.0.0"}');
+    const r: any = await h.callTool('faf_init', { path: path.join(repo, 'src', 'lib') });
+    expect(r.isError).toBe(true);
+    expect(fs.realpathSync(adapter.getWorkingDirectory())).toBe(work);
+  });
+
   test('a package inside a git repo with its own manifest is allowed', async () => {
     const repo = path.join(work, 'repo-mono');
     fs.mkdirSync(path.join(repo, 'packages', 'api'), { recursive: true });
