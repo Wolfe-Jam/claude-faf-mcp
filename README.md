@@ -16,9 +16,9 @@ claude-faf-mcp
 
 The FAF MCP server for Claude. Claude reads your repo, writes `project.faf`, and asks you only what the repo can't say.
 
-![Claude Code with claude-faf-mcp: one prompt, the faf tools create project.faf at 35%, then Claude offers the goal from README.md and the user ticks it](https://raw.githubusercontent.com/Wolfe-Jam/claude-faf-mcp/main/demos/claude-faf-mcp.gif)
+![Claude Code with claude-faf-mcp: one prompt, the faf tools create project.faf, then Claude offers the goal from README.md and the user ticks it](https://raw.githubusercontent.com/Wolfe-Jam/claude-faf-mcp/main/demos/claude-faf-mcp.gif)
 
-<sub>A real run in Claude Code at 3× speed: one prompt, the faf tools write <code>project.faf</code> (35%), then Claude offers the goal from README.md and the user ticks it (<a href="./demos/claude-faf-mcp.tape">tape</a>, recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>).</sub>
+<sub>A real run in Claude Code at 3× speed: one prompt, the faf tools write <code>project.faf</code>, then Claude offers the goal from README.md and the user ticks it (<a href="./demos/claude-faf-mcp.tape">tape</a>, recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>).</sub>
 
 </div>
 
@@ -87,7 +87,7 @@ claude mcp add faf -- npx -y claude-faf-mcp
 
 ### Pinning
 
-The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@6"]`. The `.mcpb` runs the version it was built from.
+The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@7"]`. The `.mcpb` runs the version it was built from.
 
 ### Then
 
@@ -123,7 +123,7 @@ Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm �
 
 **Context for Claude:** faf-cli writes this repo's CLAUDE.md from its scored `project.faf` — `faf_sync` here, `faf sync` in faf-cli. See [FAF-CLI for Claude Code 👀](https://github.com/Wolfe-Jam/faf-cli/blob/main/docs/faf-cli-for-claude.md).
 
-**Composes faf-cli** (the version is pinned in package.json). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
+**Composes faf-cli** (a dependency in package.json, with its floor version). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
 
 Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`application/vnd.faf+yaml` · `application/vnd.fafm+yaml`).
 
