@@ -1,5 +1,5 @@
 <!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude Desktop — persistent project context, Core tools composed from faf-cli -->
-<!-- faf: doc=changelog | latest=v7.3.1 | canonical=project.faf | family=FAF -->
+<!-- faf: doc=changelog | latest=v7.4.0 | canonical=project.faf | family=FAF -->
 
 # Changelog
 
@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ## [Unreleased]
+
+## [7.4.0] - 2026-12-15 — The Project Root Edition
+
+**faf_init writes a new project.faf only in a project's root folder, faf_git joins the Core, and faf-cli 8.17.0 reads every stack from its own manifest.**
 
 ### Added
 
@@ -22,7 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`faf_init` follows `faf init`'s folder rule** ([#199](https://github.com/Wolfe-Jam/claude-faf-mcp/issues/199)). A new project.faf goes only in a project's root folder (faf-cli's `projectRootProblem`), checked before any folder is created: a new folder outside a git repo is fine, a subfolder of a repo without its own manifest is refused. Thanks to Tongzhao Liu, whose report surfaced this.
-- **faf-cli 8.17.0 inside** (floor `^8.17.0`). `faf_init`, `faf_auto` and `faf_git` name the project from its own manifest on every stack (8.14.0), and write its build, test and lint commands from what the repo declares, run with its own tools: `uv run pytest`, `./mvnw test`, `dotnet test` (8.15.0). The root rule above is 8.16.0's.
+- **The other writers follow the same rule.** Through faf-cli 8.16.0's writers, `faf_auto`, `faf_quick` and `faf_git` with a `path` refuse a subfolder of a repo without its own manifest; with 7.3.1 they wrote there.
+- **faf-cli 8.17.0 inside** (floor `^8.17.0`). `faf_init`, `faf_auto` and `faf_git` name the project from its own manifest on every stack (8.14.0), and write its build, test and lint commands from what the repo declares, run with its own tools: `uv run pytest`, `./mvnw test`, `dotnet test` (8.15.0). An MCP server is typed `mcp-stateless` or `mcp-database` from its manifest's dependencies (8.17.0). The root rule above is 8.16.0's.
 
 ## [7.3.1] - 2026-12-02 — The Same Bytes Edition
 

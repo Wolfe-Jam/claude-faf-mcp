@@ -1,5 +1,5 @@
 <!-- faf:start -->
-<!-- faf: claude-faf-mcp | TypeScript | mcp | Persistent project context for Claude — define once, never re-explain -->
+<!-- faf: claude-faf-mcp | TypeScript | mcp-stateless | Persistent project context for Claude — define once, never re-explain -->
 <!-- faf: claim=project.faf | family=FAF -->
 
 # CLAUDE.md — claude-faf-mcp
@@ -33,5 +33,5 @@ Persistent project context for Claude — define once, never re-explain
 
 ---
 
-*STATUS: SYNC ACTIVE — 2026-12-02T21:32:37.593Z*
+*STATUS: SYNC ACTIVE — 2026-12-15T04:55:25.767Z*
 <!-- faf:end -->

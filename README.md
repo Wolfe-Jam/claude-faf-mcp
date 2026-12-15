@@ -16,9 +16,9 @@ claude-faf-mcp
 
 The FAF MCP server for Claude. Claude reads your repo, writes `project.faf`, and asks you only what the repo can't say.
 
-![Claude Code with claude-faf-mcp: one prompt, the faf tools create project.faf at 35%, then Claude offers the goal from README.md and the user ticks it](https://raw.githubusercontent.com/Wolfe-Jam/claude-faf-mcp/main/demos/claude-faf-mcp.gif)
+![Claude Code with claude-faf-mcp: one prompt, the faf tools create project.faf, then Claude offers the goal from README.md and the user ticks it](https://raw.githubusercontent.com/Wolfe-Jam/claude-faf-mcp/main/demos/claude-faf-mcp.gif)
 
-<sub>A real run in Claude Code at 3× speed: one prompt, the faf tools write <code>project.faf</code> (35%), then Claude offers the goal from README.md and the user ticks it (<a href="./demos/claude-faf-mcp.tape">tape</a>, recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>).</sub>
+<sub>A real run in Claude Code at 3× speed: one prompt, the faf tools write <code>project.faf</code>, then Claude offers the goal from README.md and the user ticks it (<a href="./demos/claude-faf-mcp.tape">tape</a>, recorded with <a href="https://github.com/charmbracelet/vhs">VHS</a>).</sub>
 
 </div>
 
@@ -61,7 +61,7 @@ Needs Node 22 or later.
 
 ### Claude Desktop — one click
 
-[**⬇ Download `claude-faf-mcp-7.3.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb)
+[**⬇ Download `claude-faf-mcp-7.4.0.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.4.0/claude-faf-mcp-7.4.0.mcpb)
 
 Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 15 tools.
 
@@ -87,7 +87,7 @@ claude mcp add faf -- npx -y claude-faf-mcp
 
 ### Pinning
 
-The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@6"]`. The `.mcpb` runs the version it was built from.
+The npx config and the SessionStart hook `faf_setup` installs (`npx -y claude-faf-mcp --session-refresh`) are not pinned: they run the latest release, so fixes arrive without a reinstall, and a new major arrives the same way. To stay on a major, write it in your config yourself: `"args": ["-y", "claude-faf-mcp@7"]`. The `.mcpb` runs the version it was built from.
 
 ### Then
 
@@ -98,7 +98,8 @@ Or tell Claude your 3Ws: *"I'm building [what] for [who] because [why]"*
 ### faf-cli — any terminal
 
 ```bash
-npx faf-cli auto
+bunx faf auto        # Bun
+npx faf-cli auto     # Node
 ```
 
 Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm →](https://www.npmjs.com/package/faf-cli)**
@@ -122,7 +123,7 @@ Same `.faf`, every surface — Claude, Gemini, Grok, Cursor. **[faf-cli on npm �
 
 **Context for Claude:** faf-cli writes this repo's CLAUDE.md from its scored `project.faf` — `faf_sync` here, `faf sync` in faf-cli. See [FAF-CLI for Claude Code 👀](https://github.com/Wolfe-Jam/faf-cli/blob/main/docs/faf-cli-for-claude.md).
 
-**Composes faf-cli** (the version is pinned in package.json). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
+**Composes faf-cli** (a dependency in package.json, with its floor version). Detection, scoring, the renders and every writer are faf-cli's own functions, loaded as a dependency; claude-faf-mcp does not fork them and never runs a `faf` found on your PATH.
 
 Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`application/vnd.faf+yaml` · `application/vnd.fafm+yaml`).
 
@@ -140,7 +141,15 @@ Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`applicati
 
 ---
 
-## What's New in v7.3 — The Same Bytes Edition
+## What's New in v7.4 — The Project Root Edition
+
+**faf_init writes a new project.faf only in a project's root folder, faf_git joins the Core, and faf-cli 8.17.0 reads every stack from its own manifest.**
+
+- **A new project.faf only in a project root** ([#199](https://github.com/Wolfe-Jam/claude-faf-mcp/issues/199)), as `faf init` writes it. `faf_init` checks before it creates any folder: a new folder outside a git repo is fine; a subfolder of a repo without its own manifest is refused, and nothing is changed. The home folder and `/` stay refused.
+- **`faf_git` in the Core.** Authoring a project.faf from a repo URL is in the default list. It is still the one network use, and it reads `https://github.com/<owner>/<repo>` URLs only.
+- **faf-cli 8.17.0 inside.** The project's name comes from its own manifest on every stack; its build, test and lint commands are the ones the repo declares (`uv run pytest`, `./mvnw test`, `dotnet test`); an MCP server is typed `mcp-stateless` or `mcp-database` from its dependencies.
+
+## v7.3 — The Same Bytes Edition
 
 **claude-faf-mcp as faf-cli's twin: same finder, reader, names and writers.**
 
@@ -300,7 +309,7 @@ Every tool runs on the faf-cli this package depends on. Nothing is run from your
 **Core**
 | Tool | Purpose |
 |------|---------|
-| `faf_init` | Create project.faf for a folder (faf-cli detects the stack) |
+| `faf_init` | Create project.faf in a project's root folder (faf-cli detects the stack) |
 | `faf_auto` | Fill project.faf from the repo's own files, then CLAUDE.md |
 | `faf_git` | Author a project.faf from a repo URL (clones it with git — uses the network); the goal and 6Ws stay empty, and the repo's suggestions are returned |
 | `faf_go` | The goal and the 6Ws: suggestions from the repo, with their source, for you to confirm |
@@ -347,8 +356,6 @@ tri-sync adds MEMORY.md — your AI remembers your project across every session.
 faf_sync = .faf → CLAUDE.md              ← written from .faf
 tri-sync = .faf → MEMORY.md   (faf_sync writes CLAUDE.md)  ← Nelly never forgets 🐘
 ```
-
-Pro feature, free for developers. Teams & Enterprise: **[faf.one/pro](https://faf.one/pro)** (plans)
 
 ---
 
@@ -454,7 +461,7 @@ MIT — Free and open source
 
 | | |
 |---|---|
-| **[faf-cli](https://www.npmjs.com/package/faf-cli)** | `npx faf-cli init` — create .faf for any project |
+| **[faf-cli](https://www.npmjs.com/package/faf-cli)** | `bunx faf init` (or `npx faf-cli init`) — create .faf for any project |
 | **[claude-faf-mcp](https://www.npmjs.com/package/claude-faf-mcp)** | MCP server for Claude Desktop |
 | **[gemini-faf-mcp](https://pypi.org/project/gemini-faf-mcp/)** | MCP server for Gemini CLI |
 | **[grok-faf-mcp](https://www.npmjs.com/package/grok-faf-mcp)** | MCP server for Grok |
@@ -464,6 +471,7 @@ MIT — Free and open source
 | **[faf.one](https://faf.one)** | Blog, downloads, docs |
 | **[IANA: vnd.faf+yaml](https://www.iana.org/assignments/media-types/application/vnd.faf+yaml)** | Context format (2025-10-30) |
 | **[IANA: vnd.fafm+yaml](https://www.iana.org/assignments/media-types/application/vnd.fafm+yaml)** | Memory format (2026-05-13) |
+| **[IANA: vnd.fafa+yaml](https://www.iana.org/assignments/media-types/application/vnd.fafa+yaml)** | Agent card format (2026-06-26) |
 
 *format | driven 🏎️⚡️ [wolfejam.dev](https://wolfejam.dev)*
 
@@ -474,10 +482,11 @@ MIT — Free and open source
 > **faf-cli** — The original AI-Context CLI. A must-have for every builder.
 
 ```bash
-npx faf-cli auto
+bunx faf auto        # Bun
+npx faf-cli auto     # Node
 ```
 
-**MCP Registry:** `one.faf/claude-faf-mcp` · **2 IANA registrations:** `vnd.faf+yaml` (Context) · `vnd.fafm+yaml` (Memory) · [faf.one](https://faf.one) · [npm](https://www.npmjs.com/package/faf-cli)
+**MCP Registry:** `one.faf/claude-faf-mcp` · **3 IANA registrations:** `vnd.faf+yaml` (Context) · `vnd.fafm+yaml` (Memory) · `vnd.fafa+yaml` (Agent card) · [faf.one](https://faf.one) · [npm](https://www.npmjs.com/package/faf-cli)
 
 ---
 

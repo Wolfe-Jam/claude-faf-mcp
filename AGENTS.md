@@ -1,10 +1,10 @@
 <!-- faf:start -->
-<!-- faf: claude-faf-mcp | TypeScript | mcp | Persistent project context for Claude — define once, never re-explain -->
+<!-- faf: claude-faf-mcp | TypeScript | mcp-stateless | Persistent project context for Claude — define once, never re-explain -->
 <!-- faf: claim=project.faf | family=FAF -->
 
 # AGENTS.md — claude-faf-mcp
 
-Persistent project context for Claude — define once, never re-explain — TypeScript · type: mcp · v7.3.1
+Persistent project context for Claude — define once, never re-explain — TypeScript · type: mcp-stateless · v7.4.0
 
 > Authored by faf — do not edit the managed block; refresh with `faf export --agents`. Hand-written content outside the managed block is preserved.
 
