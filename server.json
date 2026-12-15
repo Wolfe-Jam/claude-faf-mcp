@@ -33,7 +33,7 @@
       ]
     }
   ],
-  "version": "7.3.1",
+  "version": "7.4.0",
   "repository": {
     "url": "https://github.com/Wolfe-Jam/claude-faf-mcp",
     "source": "github",
@@ -44,16 +44,16 @@
     {
       "registryType": "npm",
       "identifier": "claude-faf-mcp",
-      "version": "7.3.1",
+      "version": "7.4.0",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.3.1/claude-faf-mcp-7.3.1.mcpb",
-      "version": "7.3.1",
-      "fileSha256": "8c496de99e52948b85d1008344165e9336ffe761f9439ea23b5e4afb4b167856",
+      "identifier": "https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.4.0/claude-faf-mcp-7.4.0.mcpb",
+      "version": "7.4.0",
+      "fileSha256": "39d9ed9261f6db4576eea56bbb0dc15cf35eff429d42c75febaf8d80ff5e6d42",
       "transport": {
         "type": "stdio"
       }

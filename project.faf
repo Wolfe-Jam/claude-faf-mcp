@@ -2,10 +2,10 @@ faf_version: 2.5.0
 project:
   name: claude-faf-mcp
   title: Claude FAF
-  version: 7.3.1
+  version: 7.4.0
   goal: Persistent project context for Claude — define once, never re-explain
   main_language: TypeScript
-  type: mcp
+  type: mcp-stateless # found: mcp-stateless: no database in package.json
   framework: mcp-sdk-ts
   homepage: https://faf.one
 stack:
@@ -54,3 +54,22 @@ surfaces:
     - { type: pulsemcp,            id: claude-faf-mcp, status: pending }
     - { type: glama,               id: claude-faf-mcp, status: pending }
     - { type: awesome-mcp-servers, id: claude-faf-mcp, status: pending }
+tech_stack:
+  - TypeScript
+  - Bun
+  - "@modelcontextprotocol/sdk"
+  - faf-cli
+  - yaml
+  - zod
+key_files:
+  - package.json
+  - src/index.ts
+  - README.md
+  - tsconfig.json
+  - wrangler.toml
+  - vercel.json
+commands:
+  build: npm run build
+  test: npm run test
+  lint: npm run lint
+  dev: npm run dev
