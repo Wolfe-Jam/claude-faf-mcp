@@ -1,5 +1,5 @@
 <!-- faf: claude-faf-mcp | TypeScript | mcp-server | FAF MCP server for Claude Desktop — persistent project context, Core tools composed from faf-cli -->
-<!-- faf: doc=changelog | latest=v7.4.0 | canonical=project.faf | family=FAF -->
+<!-- faf: doc=changelog | latest=v7.4.1 | canonical=project.faf | family=FAF -->
 
 # Changelog
 
@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 
 ## [Unreleased]
+
+## [7.4.1] - 2026-12-31 — The Project Root Edition
+
+**The .mcpb bundle is built with faf-cli 8.20.0, so `faf_auto` reads Clojure and gives a Go server its Go runtime.**
+
+- **Requires faf-cli 8.17.0 or later; bundle built with faf-cli 8.20.0.** The lockfile moves to the newest faf-cli in the range; the range is unchanged, so an npm install already picks up 8.20.0. The bundle carries the detection fixes of faf-cli 8.18–8.20 ([its CHANGELOG](https://github.com/Wolfe-Jam/faf-cli/blob/main/CHANGELOG.md)). Checked with `faf_auto`: a `deps.edn` repo reads Clojure (8.17.0: no language), and a Go server with a JS `package.json` beside it gets runtime Go (8.17.0: Node.js).
+- **`@modelcontextprotocol/sdk` 1.32.3** in the lockfile (range unchanged).
+- Not user-facing: the faf-cli test checks the floor instead of the exact range; the daily job runs the newest faf-cli 8.x instead of `@latest`; the weekly `npm audit fix` (lockfile).
 
 ## [7.4.0] - 2026-12-15 — The Project Root Edition
 

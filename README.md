@@ -61,7 +61,7 @@ Needs Node 22 or later.
 
 ### Claude Desktop — one click
 
-[**⬇ Download `claude-faf-mcp-7.4.0.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.4.0/claude-faf-mcp-7.4.0.mcpb)
+[**⬇ Download `claude-faf-mcp-7.4.1.mcpb`**](https://github.com/Wolfe-Jam/claude-faf-mcp/releases/download/v7.4.1/claude-faf-mcp-7.4.1.mcpb)
 
 Open it in Claude Desktop. The extension runs the server bundled inside it (no npx, no network at start) and lists the Core 15 tools.
 
@@ -144,6 +144,8 @@ Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`applicati
 ## What's New in v7.4 — The Project Root Edition
 
 **faf_init writes a new project.faf only in a project's root folder, faf_git joins the Core, and faf-cli 8.17.0 reads every stack from its own manifest.**
+
+**7.4.1:** The .mcpb bundle is built with faf-cli 8.20.0, so `faf_auto` reads Clojure and gives a Go server its Go runtime.
 
 - **A new project.faf only in a project root** ([#199](https://github.com/Wolfe-Jam/claude-faf-mcp/issues/199)), as `faf init` writes it. `faf_init` checks before it creates any folder: a new folder outside a git repo is fine; a subfolder of a repo without its own manifest is refused, and nothing is changed. The home folder and `/` stay refused.
 - **`faf_git` in the Core.** Authoring a project.faf from a repo URL is in the default list. It is still the one network use, and it reads `https://github.com/<owner>/<repo>` URLs only.
