@@ -145,6 +145,8 @@ Core 15 MCP tools (30 with `FAF_TOOLS=all`). IANA-registered formats (`applicati
 
 **faf_init writes a new project.faf only in a project's root folder, faf_git joins the Core, and faf-cli 8.17.0 reads every stack from its own manifest.**
 
+**7.4.1:** The .mcpb bundle is built with faf-cli 8.20.0, so `faf_auto` reads Clojure and gives a Go server its Go runtime.
+
 - **A new project.faf only in a project root** ([#199](https://github.com/Wolfe-Jam/claude-faf-mcp/issues/199)), as `faf init` writes it. `faf_init` checks before it creates any folder: a new folder outside a git repo is fine; a subfolder of a repo without its own manifest is refused, and nothing is changed. The home folder and `/` stay refused.
 - **`faf_git` in the Core.** Authoring a project.faf from a repo URL is in the default list. It is still the one network use, and it reads `https://github.com/<owner>/<repo>` URLs only.
 - **faf-cli 8.17.0 inside.** The project's name comes from its own manifest on every stack; its build, test and lint commands are the ones the repo declares (`uv run pytest`, `./mvnw test`, `dotnet test`); an MCP server is typed `mcp-stateless` or `mcp-database` from its dependencies.
