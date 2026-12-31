@@ -344,9 +344,12 @@ describe('R2-7 — npm test gives each run its own TMPDIR and fails on anything 
 
 // ─────────────────────────────────────────────────────────────── R2-8
 describe('R2-8 — faf-cli ^8.17.0 (always-33, skills detection, human slots suggested); no reply calls a slotignored slot N/A', () => {
-  test('package.json pins faf-cli ^8.17.0, and the faf-cli installed is 8.17.0 or later', () => {
+  test('package.json asks for faf-cli 8.17.0 or later within 8.x, and the faf-cli installed is 8.17.0 or later', () => {
+    // The floor, not the exact range: a lockfile refresh needs no test edit (release practice, 2026-12-31).
     const pkg = JSON.parse(read(path.join(ROOT, 'package.json')));
-    expect(pkg.dependencies['faf-cli']).toBe('^8.17.0');
+    const m = String(pkg.dependencies['faf-cli']).match(/^\^8\.(\d+)\.(\d+)$/);
+    expect(m).not.toBeNull();
+    expect(parseInt(m![1], 10) * 1000 + parseInt(m![2], 10)).toBeGreaterThanOrEqual(17 * 1000 + 0);
     const [major, minor, patch] = String(bundledFafCliVersion()).split('.').map((n) => parseInt(n, 10));
     expect(major).toBe(8); // the always-33 engine
     expect(minor * 1000 + patch).toBeGreaterThanOrEqual(17 * 1000 + 0); // 8.17.0: projectRootProblem (8.16) for faf_init, and the app type owns the slots
